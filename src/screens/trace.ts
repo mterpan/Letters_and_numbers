@@ -14,6 +14,7 @@ import { markDone, getSettings } from '../storage';
 import { iconButton, ICONS } from '../ui/icons';
 import { P, FESTIVE, UI } from '../theme';
 import { go } from '../router';
+import { startCounting, type Counter } from '../count';
 
 const INK_W = 10.5;
 
@@ -82,6 +83,7 @@ class TraceSession {
   private guide!: SVGGElement;
   private finger: SVGCircleElement;
   private reward: RewardRun | null = null;
+  private counter: Counter | null = null;
   private demoActor: SVGGElement | null = null;
   private demoRunning = false;
   private lastTickRatio = 0;
@@ -380,12 +382,21 @@ class TraceSession {
     await this.theme.transform(this.ctx);
     if (this.scope.dead) return;
     this.reward = this.theme.reward(this.ctx);
-    this.scope.later(4.8, () => {
+    let nextAt = 4.8;
+    // digits: after the theme has come to life, count as many things as the digit's value
+    const value = this.glyph.value;
+    if (value !== undefined) {
+      const startAt = 3.2;
+      this.scope.later(startAt, () => (this.counter = startCounting(this.ctx, value, this.theme.id)));
+      nextAt = Math.max(nextAt, startAt + (value === 0 ? 4.6 : value * 1.15 + 1));
+    }
+    this.scope.later(nextAt, () => {
       this.nextBtn.classList.remove('hidden');
     });
   }
 
   private handleRewardTap(p: Pt) {
+    if (this.counter?.tap(p)) return;
     if (this.reward?.tap(p)) return;
     for (const t of this.stage.tappables) {
       if (Math.hypot(t.x - p.x, t.y - p.y) < t.r) {

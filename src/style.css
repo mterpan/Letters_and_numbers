@@ -476,6 +476,77 @@ button {
   z-index: 2;
 }
 
+/* number screen */
+.number-card {
+  width: min(92vw, 70vh, 640px);
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  gap: 2vh;
+}
+.number-digit {
+  width: min(34vw, 22vh, 200px);
+  aspect-ratio: 1;
+  background: #fff;
+  border-radius: 28%;
+  padding: 4%;
+  box-shadow: 0 6px 0 rgba(61, 58, 92, 0.12);
+  animation: pic-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  cursor: pointer;
+}
+.number-digit svg {
+  width: 100%;
+  height: 100%;
+}
+.number-things {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: min(90vw, 520px);
+  cursor: pointer;
+}
+/* six and more: a full row of five, the rest centred below */
+.number-things.two-rows .number-thing:nth-child(5) {
+  margin-right: calc(100% - 5 * min(16vw, 13vh, 92px) - 4 * 8px);
+}
+.number-thing {
+  width: min(16vw, 13vh, 92px);
+  height: min(16vw, 13vh, 92px);
+  background: rgba(255, 255, 255, 0.75);
+  border-radius: 24%;
+  padding: 7px;
+  animation: pic-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  transition: background 0.2s;
+}
+.number-thing.counted {
+  background: #fff;
+  box-shadow: 0 0 0 4px var(--c);
+}
+.number-thing svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.number-empty {
+  width: 110px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 6px dashed rgba(61, 58, 92, 0.25);
+}
+.number-hands {
+  display: flex;
+  gap: 4px;
+  height: min(18vh, 150px);
+}
+.number-hands svg {
+  height: 100%;
+}
+.number-word {
+  font-size: min(14vw, 9vh, 90px);
+}
+
 /* ---------- parents ---------- */
 .parents-screen {
   overflow-y: auto;
