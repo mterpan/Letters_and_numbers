@@ -423,3 +423,62 @@ button {
     animation: none;
   }
 }
+.spin {
+  animation: spin 30s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}
+/* runway edge lights chasing in the tracing direction */
+.chase {
+  animation: chase 1.4s linear infinite;
+}
+@keyframes chase {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  10% {
+    opacity: 1;
+  }
+  25% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chase {
+    animation: none;
+  }
+}
+.shimmer-soft {
+  animation: shimmer-soft 1.8s ease-in-out infinite;
+}
+@keyframes shimmer-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shimmer-soft {
+    animation: none;
+  }
+}
+.buzz {
+  animation: buzz 0.08s linear infinite alternate;
+}
+@keyframes buzz {
+  to {
+    transform: scaleY(0.4);
+  }
+}

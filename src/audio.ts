@@ -205,6 +205,19 @@ export const sfx = {
   rocks() {
     for (let i = 0; i < 6; i++) noise(i * 0.05, 0.08, { freq: 900 + Math.random() * 1500, q: 2, vol: 0.1 });
   },
+  /** helicopter rotor beat */
+  thump() {
+    noise(0, 0.07, { freq: 140, q: 0.8, vol: 0.08, type: 'lowpass' });
+  },
+  /** propeller plane passing */
+  buzz() {
+    tone(110, 0, 0.9, { type: 'sawtooth', vol: 0.035, vibrato: 18, attack: 0.1 });
+    tone(220, 0, 0.9, { type: 'triangle', vol: 0.03, vibrato: 30, attack: 0.1 });
+  },
+  /** magical rising notes (stars, flowers) */
+  twinkle(step: number) {
+    tone(NOTE(79 + (step % 12)), 0, 0.18, { type: 'sine', vol: 0.06 });
+  },
   rumble() {
     noise(0, 0.5, { freq: 160, q: 0.7, vol: 0.18, type: 'lowpass' });
   },

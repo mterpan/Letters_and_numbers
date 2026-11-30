@@ -40,7 +40,7 @@ export const GLYPHS: GlyphDef[] = [
     id: 'A',
     char: 'A',
     set: 'upper',
-    theme: 'avion', // thème pas encore fait : le train le remplace en attendant
+    theme: 'avion',
     strokes: [
       { d: 'M50 8 L15 92' }, // trait gauche : du sommet vers le bas à gauche
       { d: 'M50 8 L85 92' }, // trait droit : du sommet vers le bas à droite
@@ -69,6 +69,41 @@ export const GLYPHS: GlyphDef[] = [
       { d: 'M80 24 C72 12 62 8 50 8 C27 8 13 28 13 50 C13 72 27 92 50 92 C62 92 72 88 80 76' }, // de haut à droite, vers la gauche, jusqu'en bas à droite
     ],
     word: { text: 'un camion', word: 'camion', picture: 'camion' },
+  },
+  {
+    id: 'F',
+    char: 'F',
+    set: 'upper',
+    theme: 'fusee',
+    strokes: [
+      { d: 'M28 8 L28 92' }, // barre verticale, de haut en bas
+      { d: 'M28 8 L76 8' }, // barre du haut, de gauche à droite
+      { d: 'M28 48 L66 48' }, // barre du milieu, de gauche à droite
+    ],
+    word: { text: 'une fusée', word: 'fusée', picture: 'fusee' },
+  },
+  {
+    id: 'H',
+    char: 'H',
+    set: 'upper',
+    theme: 'helicoptere',
+    strokes: [
+      { d: 'M22 8 L22 92' }, // barre gauche, de haut en bas
+      { d: 'M78 8 L78 92' }, // barre droite, de haut en bas
+      { d: 'M22 50 L78 50' }, // barre du milieu, de gauche à droite
+    ],
+    word: { text: 'un hélicoptère', word: 'hélicoptère', picture: 'helicoptere' },
+  },
+  {
+    id: 'P',
+    char: 'P',
+    set: 'upper',
+    theme: 'papillon',
+    strokes: [
+      { d: 'M26 8 L26 92' }, // barre verticale, de haut en bas
+      { d: 'M26 8 L52 8 C80 8 80 52 52 52 L26 52' }, // la boucle, du haut vers le milieu
+    ],
+    word: { text: 'un papillon', word: 'papillon', picture: 'papillon' },
   },
   {
     id: 'T',

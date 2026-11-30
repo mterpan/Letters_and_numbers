@@ -207,6 +207,14 @@ export class Convoy {
     return d / 10;
   }
 
+  /** Progress (0…1) of vehicle i along the stroke it is on, or null while hidden between strokes. */
+  strokeProgress(i: number): number | null {
+    const x = wrap(this.odo - this.cars[i].offset, this.L);
+    const seg = this.loop.segments[segmentIndexAt(this.loop, x)];
+    if (seg.kind !== 'stroke') return null;
+    return (x - seg.s0) / (seg.s1 - seg.s0);
+  }
+
   /** Index of the loop segment under the lead vehicle. */
   get leadSegment() {
     return segmentIndexAt(this.loop, this.odo - this.cars[0].offset);

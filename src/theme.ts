@@ -23,6 +23,10 @@ export const P = {
   // sky / space
   sky: '#cdeefe',
   night: '#2b2d6e',
+  nightMid: '#3a3c86',
+  snow: '#f4f6fb',
+  mountain: '#a7a1bd',
+  mountainDark: '#8c86a6',
   nightDeep: '#1b1c4a',
   // accents (vehicles, flowers, confetti)
   red: '#ff6b6b',
