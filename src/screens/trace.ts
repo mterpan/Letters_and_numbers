@@ -13,6 +13,7 @@ import { markDone, getSettings } from '../storage';
 import { iconButton, ICONS } from '../ui/icons';
 import { P, FESTIVE, UI } from '../theme';
 import { go } from '../router';
+import { primeSpeech, say } from '../speech';
 
 const INK_W = 10.5;
 
@@ -47,9 +48,14 @@ export function traceScreen(root: HTMLElement, glyphId: string, opts: { demo?: b
   const idx = GLYPHS.indexOf(glyph);
   const neighbour = (d: number) => GLYPHS[(idx + d + GLYPHS.length) % GLYPHS.length].id;
   bHome.onclick = () => go({ name: 'home' });
-  bPrev.onclick = () => go({ name: 'trace', id: neighbour(-1) });
-  bNext.onclick = () => go({ name: 'trace', id: neighbour(1) });
-  nextBtn.onclick = () => go({ name: 'trace', id: neighbour(1) });
+  bPrev.onclick = () => go({ name: 'trace', id: neighbour(-1) }, { transition: true });
+  bNext.onclick = () => go({ name: 'trace', id: neighbour(1) }, { transition: true });
+  // after the reward: the word screen (speech must start inside this tap on iOS)
+  nextBtn.onclick = () => {
+    primeSpeech();
+    if (opts.demo) go({ name: 'trace', id: neighbour(1), demo: true }, { transition: true });
+    else go({ name: 'word', id: glyph.id });
+  };
   bRestart.onclick = () => go({ name: 'trace', id: glyph.id, demo: opts.demo });
   bSound.onclick = () => {
     setMuted(!isMuted());
@@ -337,6 +343,8 @@ class TraceSession {
     } else {
       this.finished = true;
       markDone(this.glyph.id);
+      // spoken encouragement (only with a French voice; silent otherwise)
+      this.scope.later(0.5, () => say(['Bravo !', 'Super !', 'Génial !', 'Bravo, tu as réussi !', 'Magnifique !'][Math.floor(Math.random() * 5)]));
       this.scope.later(0.35, () => void this.playReward(true));
     }
   }

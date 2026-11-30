@@ -35,7 +35,7 @@ export function parentsScreen(root: HTMLElement) {
       </section>
       <section>
         <h2>Crédits</h2>
-        <p class="hint">Illustrations, animations et sons créés pour cette application (SVG et Web Audio, aucun fichier tiers pour l’instant). Détails dans ASSETS.md du dépôt.</p>
+        <p class="hint">Illustrations, animations et sons créés pour cette application (SVG et Web Audio). Police Andika © SIL International, licence SIL Open Font License 1.1. Lecture des mots : voix française de l’appareil. Détails dans ASSETS.md du dépôt.</p>
       </section>
       <button class="close">Fermer</button>
     </div>`;

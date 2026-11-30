@@ -6,6 +6,9 @@ import { go } from '../router';
 
 const TILE_COLORS = ['#ff8787', '#ffa94d', '#ffd43b', '#69db7c', '#38d9a9', '#4dabf7', '#9775fa', '#f783ac'];
 
+/** Colour of a letter's tile (also used for its word screen and transition). */
+export const tileColor = (ch: string) => TILE_COLORS[Math.max(0, ALPHABET.indexOf(ch)) % TILE_COLORS.length];
+
 /** Small SVG of a glyph's strokes, so menu letters have exactly the traced shape. */
 export function glyphIcon(id: string, color = '#ffffff', width = 13): string {
   const g = glyphById(id);

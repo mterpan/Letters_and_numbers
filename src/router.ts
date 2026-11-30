@@ -1,12 +1,16 @@
-export type Route = { name: 'home' } | { name: 'trace'; id: string; demo?: boolean } | { name: 'parents' };
+export type Route = { name: 'home' } | { name: 'trace'; id: string; demo?: boolean } | { name: 'word'; id: string } | { name: 'parents' };
+export interface GoOptions {
+  /** play the full-screen wave transition while switching */
+  transition?: boolean;
+}
 
-type Handler = (r: Route) => void;
+type Handler = (r: Route, o: GoOptions) => void;
 let handler: Handler = () => {};
 
 export function setRouter(h: Handler) {
   handler = h;
 }
 
-export function go(r: Route) {
-  handler(r);
+export function go(r: Route, o: GoOptions = {}) {
+  handler(r, o);
 }
