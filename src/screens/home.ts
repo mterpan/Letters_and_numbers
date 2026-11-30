@@ -64,7 +64,7 @@ export function homeScreen(root: HTMLElement) {
     b.setAttribute('aria-label', ch);
     b.innerHTML = available ? glyphIcon(ch) : `<span class="tile-char">${ch}</span>`;
     if (done.has(ch)) b.insertAdjacentHTML('beforeend', `<span class="badge">${ICONS.star}</span>`);
-    if (available) b.onclick = () => go({ name: 'trace', id: ch });
+    if (available) b.onclick = () => go({ name: 'trace', id: ch }, { transition: true });
     grid.appendChild(b);
   });
   screen.appendChild(grid);

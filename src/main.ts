@@ -9,7 +9,7 @@ import { wordScreen } from './screens/word';
 import { glyphIcon, tileColor } from './screens/home';
 import { glyphById } from './letters';
 import { waveTransition } from './ui/transition';
-import { unlock, sfx } from './audio';
+import { installAudioUnlock, sfx } from './audio';
 import { primeSpeech } from './speech';
 
 const root = document.getElementById('app')!;
@@ -37,7 +37,7 @@ function show(r: Route, o: GoOptions = {}) {
 setRouter(show);
 
 // iOS: audio may only start inside a user gesture
-window.addEventListener('pointerdown', unlock, { capture: true });
+installAudioUnlock();
 // iOS: speech too must be started once inside a gesture; after that it can speak on its own
 window.addEventListener('pointerdown', primeSpeech, { capture: true, once: true });
 // a soft click on every button press

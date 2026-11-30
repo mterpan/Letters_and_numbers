@@ -52,7 +52,7 @@ export function parentsScreen(root: HTMLElement) {
     if (confirm('Effacer toutes les étoiles gagnées ?')) resetAll();
   };
   screen.querySelector<HTMLButtonElement>('.close')!.onclick = () => go({ name: 'home' });
-  screen.querySelectorAll<HTMLButtonElement>('.demo-letter').forEach((b) => (b.onclick = () => go({ name: 'trace', id: b.dataset.id!, demo: true })));
+  screen.querySelectorAll<HTMLButtonElement>('.demo-letter').forEach((b) => (b.onclick = () => go({ name: 'trace', id: b.dataset.id!, demo: true }, { transition: true })));
   root.appendChild(screen);
   return () => screen.remove();
 }

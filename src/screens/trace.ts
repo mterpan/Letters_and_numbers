@@ -13,7 +13,7 @@ import { markDone, getSettings } from '../storage';
 import { iconButton, ICONS } from '../ui/icons';
 import { P, FESTIVE, UI } from '../theme';
 import { go } from '../router';
-import { primeSpeech, say } from '../speech';
+import { primeSpeech } from '../speech';
 
 const INK_W = 10.5;
 
@@ -343,8 +343,6 @@ class TraceSession {
     } else {
       this.finished = true;
       markDone(this.glyph.id);
-      // spoken encouragement (only with a French voice; silent otherwise)
-      this.scope.later(0.5, () => say(['Bravo !', 'Super !', 'Génial !', 'Bravo, tu as réussi !', 'Magnifique !'][Math.floor(Math.random() * 5)]));
       this.scope.later(0.35, () => void this.playReward(true));
     }
   }

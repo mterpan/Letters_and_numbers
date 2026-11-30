@@ -1,7 +1,13 @@
 /**
  * All sounds are synthesised with the Web Audio API: no audio files to download, works offline,
- * nothing to license. iOS requires the context to be created/resumed inside a user gesture, so
- * `unlock()` is called on the first pointerdown anywhere.
+ * nothing to license.
+ *
+ * iOS is strict, especially for web apps installed on the home screen: the AudioContext must be
+ * created and resumed inside a user gesture (touchend / click count, touchstart may not), it can be
+ * left "interrupted" (a non-standard state) after the app goes to the background, and it follows
+ * the silent switch unless the audio session is set to "playback". `unlock()` therefore runs on
+ * every kind of tap, resumes the context whatever its state, and plays a silent buffer inside the
+ * gesture, which is what really opens the audio output on iOS.
  */
 import { load, save } from './storage';
 
@@ -12,6 +18,9 @@ let muted = load('muted', false);
 
 export function unlock() {
   try {
+    // iOS 17+: play even when the ring/silent switch is on silent, like a game would
+    const nav = navigator as Navigator & { audioSession?: { type: string } };
+    if (nav.audioSession && nav.audioSession.type !== 'playback') nav.audioSession.type = 'playback';
     if (!ctx) {
       const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AC) return;
@@ -27,10 +36,26 @@ export function unlock() {
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
-    if (ctx.state === 'suspended') void ctx.resume();
+    if (ctx.state !== 'running') {
+      void ctx.resume().catch(() => {});
+      // a tiny silent buffer played inside the gesture unlocks the output on iOS
+      const b = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = b;
+      src.connect(ctx.destination);
+      src.start(0);
+    }
   } catch {
     /* audio unavailable: stay silent */
   }
+}
+
+/** Install the unlock on every kind of user gesture, and recover after the app was in the background. */
+export function installAudioUnlock() {
+  for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(ev, unlock, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && ctx && ctx.state !== 'running') void ctx.resume().catch(() => {});
+  });
 }
 
 export const isMuted = () => muted;

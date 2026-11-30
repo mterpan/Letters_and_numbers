@@ -1,6 +1,6 @@
 /**
  * Word screen (after the reward): the letter, an illustration of its theme and the word written in
- * lowercase print (Andika), with the initial letter in colour. The word is read aloud in French.
+ * capitals (Andika), with the initial letter in colour. The word is read aloud in French.
  */
 import { GLYPHS, glyphById } from '../letters';
 import { getTheme } from '../themes';
@@ -48,11 +48,12 @@ export function wordScreen(root: HTMLElement, id: string) {
   // word with the initial letter highlighted; letters appear one after another
   const { text, word } = glyph.word;
   const at = text.toLowerCase().indexOf(word.toLowerCase());
-  const chars = [...text];
+  // written in capitals, like the letters the child traces
+  const chars = [...text.toUpperCase()];
   const wordEl = document.createElement('div');
   wordEl.className = 'word-text';
   // long phrases ("une usine à bonbons") get a smaller size so they fit on one line
-  wordEl.style.fontSize = `min(${Math.min(11, 150 / chars.length).toFixed(1)}vw, ${Math.min(84, 1000 / chars.length).toFixed(0)}px)`;
+  wordEl.style.fontSize = `min(${Math.min(10, 130 / chars.length).toFixed(1)}vw, ${Math.min(76, 880 / chars.length).toFixed(0)}px)`;
   wordEl.innerHTML = chars
     .map((ch, i) => `<span class="${i === at ? 'initial' : ''}" style="animation-delay:${(0.35 + i * 0.05).toFixed(2)}s">${ch === ' ' ? '&nbsp;' : ch}</span>`)
     .join('');
