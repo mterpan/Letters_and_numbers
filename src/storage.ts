@@ -25,12 +25,14 @@ export function resetAll() {
   }
 }
 
-// --- progress ---
-export const getDone = (): string[] => load<string[]>('done', []);
-export function markDone(id: string) {
-  const d = new Set(getDone());
+// --- progress: the stars, kept per collection ---
+// (before collections existed, letters were saved under "done": read it as the letters' progress)
+export const getDone = (collection: string): string[] =>
+  load<string[]>(`done:${collection}`, collection === 'lettres' ? load<string[]>('done', []) : []);
+export function markDone(collection: string, id: string) {
+  const d = new Set(getDone(collection));
   d.add(id);
-  save('done', [...d]);
+  save(`done:${collection}`, [...d]);
 }
 
 // --- parent settings ---

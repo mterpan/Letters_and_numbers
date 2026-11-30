@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { samplePath, pointAt, concatPaths } from './geometry';
 import { StrokeTracer, defaultTracerOptions } from './tracer';
 import { buildTraceLoop, loopPoint, portalScale } from './routes';
-import { GLYPHS } from '../letters';
+import { LETTERS as GLYPHS } from '../letters';
 
 const line = () => samplePath('M10 50 L90 50');
 const opts = defaultTracerOptions(100, 0.09); // tolerance 9

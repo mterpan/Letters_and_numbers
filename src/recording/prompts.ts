@@ -1,5 +1,5 @@
 /** What the parent is asked to say for each clip, with a tip adapted to the kind of sound. */
-import type { GlyphDef, LetterSound } from '../letters';
+import type { GlyphDef, LetterSound } from '../items';
 import type { ClipKind } from './store';
 
 export interface Prompt {

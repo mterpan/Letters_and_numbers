@@ -22,7 +22,7 @@ Chaque thème porte le nom d'un mot qui commence par sa lettre. Après la récom
 
 ## Comment ça se passe pour l'enfant
 
-1. **Accueil** : l'alphabet en grosses tuiles colorées ; une étoile apparaît sur les lettres déjà réussies.
+1. **Accueil** : trois grandes tuiles animées, sans texte : **Formes** (une vague), **Lettres** (un A), **Chiffres** (un 3). Chacune ouvre la grille de sa collection, où une étoile apparaît sur ce qui est déjà réussi (progression gardée par collection).
 2. **Tracé** : la lettre apparaît en grand. Un point rouge qui pulse montre où commencer, des petites flèches montrent le sens, et le personnage du thème fait le geste une fois. L'enfant trace ; le trait se remplit derrière son doigt. S'il sort du trait ou recule, rien ne se passe (pas d'erreur, pas de son négatif). S'il lève le doigt, il reprend là où il s'était arrêté.
 3. **Récompense** : la lettre se transforme (piste, route, rivière, rails, fleurs…), puis le thème s'anime en suivant les traits dans l'ordre et le sens du tracé. Entre deux traits, le personnage plonge dans l'étoile d'arrivée et ressort au point rouge suivant, comme le doigt qu'on lève. Final en feu d'artifice. On peut toucher les personnages et le décor pour les faire réagir.
 4. **Le son de la lettre** : la lettre et une illustration ; on entend le son de la lettre, pas son nom (« mmm », « mmm », puis « mmm… moto »), et la lettre pulse en même temps. Toucher la lettre rejoue le son, toucher l'image rejoue « mmm… moto ». Ce qui est montré dépend du mode choisi par les parents (voir plus bas).
@@ -134,7 +134,9 @@ Technique : Vite + TypeScript sans framework ; tout est dessiné en SVG dans le 
 
 | Fichier | Rôle |
 |---|---|
-| `src/letters.ts` | **Données des lettres** : traits (chemins SVG dans le sens du tracé), thème, mot, son |
+| `src/items.ts` | Format commun d'un élément à tracer (lettre, chiffre, forme) : traits, thème, mot, son |
+| `src/collections.ts` | Les collections (Formes, Lettres, Chiffres) : ordre, grille, réglages de tracé |
+| `src/letters.ts`, `src/numbers.ts`, `src/shapes.ts` | **Données** de chaque collection, au même format : traits (chemins SVG dans le sens du tracé), thème, mot |
 | `src/modes.ts` | Les trois modes selon l'âge (un mode = une configuration) |
 | `src/recording/` | Enregistrement des sons : micro, nettoyage (silences, volume), stockage, export/import, lecture |
 | `src/theme.ts` | Palette commune (toutes les couleurs de l'app) |

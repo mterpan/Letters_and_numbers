@@ -4,9 +4,12 @@
  * (silence cut, same loudness), played back, and saved on the device right away; it can be
  * redone or deleted. Export / import move the recordings to another device.
  */
-import { GLYPHS, glyphById, type GlyphDef } from '../letters';
+import { LETTERS as GLYPHS } from '../letters';
+import type { GlyphDef } from '../items';
+
+const glyphById = (id: string) => GLYPHS.find((g) => g.id === id);
 import { go } from '../router';
-import { glyphIcon } from './home';
+import { glyphIcon } from './tiles';
 import { micReleased } from '../audio';
 import { promptsFor, type Prompt } from '../recording/prompts';
 import { recordingSupported, startTake, STORE_RATE, type Take } from '../recording/recorder';

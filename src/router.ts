@@ -1,4 +1,9 @@
-export type Route = { name: 'home' } | { name: 'trace'; id: string; demo?: boolean } | { name: 'word'; id: string } | { name: 'parents' } | { name: 'record'; id?: string };
+import type { CollectionId } from './collections';
+
+export type Route =
+  | { name: 'home' }
+  | { name: 'grid'; collection: CollectionId }
+  | { name: 'trace'; id: string; demo?: boolean } | { name: 'word'; id: string } | { name: 'parents' } | { name: 'record'; id?: string };
 export interface GoOptions {
   /** play the full-screen wave transition while switching */
   transition?: boolean;

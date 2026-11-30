@@ -1,7 +1,7 @@
-import { GLYPHS } from '../letters';
+import { LETTERS as GLYPHS } from '../letters';
+import { COLLECTIONS, COLLECTION_ORDER } from '../collections';
 import { getSettings, saveSettings, resetAll } from '../storage';
-import { implementedThemes } from '../themes';
-import { glyphIcon } from './home';
+import { glyphIcon } from './tiles';
 import { go } from '../router';
 import { say, voiceInfo } from '../speech';
 import { MODES, MODE_ORDER, getMode, setMode } from '../modes';
@@ -12,11 +12,14 @@ export function parentsScreen(root: HTMLElement) {
   const screen = document.createElement('div');
   screen.className = 'screen parents-screen';
   const settings = getSettings();
-  const done = new Set(implementedThemes());
-  const demoRows = `<div class="demo-row">${GLYPHS.map(
-    (g) =>
-      `<button class="demo-letter" data-id="${g.id}" aria-label="${g.char}">${glyphIcon(g.id, '#3d3a5c', 12)}<span>${g.word.word}${done.has(g.theme) ? '' : ' *'}</span></button>`,
-  ).join('')}</div><p class="hint">* thème pas encore fait : le train le remplace.</p>`;
+  // reward demo: every collection, so each animation can be checked without tracing
+  const demoRows = COLLECTION_ORDER.map((id) => {
+    const col = COLLECTIONS[id];
+    const items = col.items.length
+      ? col.items.map((g) => `<button class="demo-letter" data-id="${g.id}" aria-label="${g.char}">${glyphIcon(g.id, '#3d3a5c', 12)}<span>${g.word.word}</span></button>`).join('')
+      : '<span class="hint">bientôt</span>';
+    return `<h3 class="demo-col">${col.label}</h3><div class="demo-row">${items}</div>`;
+  }).join('');
 
   screen.innerHTML = `
     <div class="parents-card">

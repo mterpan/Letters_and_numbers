@@ -1,66 +1,13 @@
 /**
- * Glyph definitions.
+ * The Letters collection (A–Z). The item format is shared by every collection: see items.ts.
  *
  * Coordinates live in a 100 × 100 box (x → right, y → down). Capitals sit between y = 8 (top)
  * and y = 92 (baseline). Each stroke is an SVG path written IN THE DIRECTION IT MUST BE TRACED
  * (French maternelle conventions: top → bottom, left → right). Its start is the red dot.
- *
- * To add lowercase letters or digits later: add entries with another `set` ('lower', 'digit')
- * and, if needed, a different `box` (e.g. lowercase x-height). Nothing else depends on A-Z.
  */
+import type { Letter } from './items';
 
-import type { ThemeId } from './themes/types';
-
-export interface StrokeDef {
-  /** SVG path data, drawn in tracing direction. */
-  d: string;
-}
-
-export interface RewardWord {
-  /** Full word with article, lowercase (shown in script on the word screen). */
-  text: string;
-  /** The word alone (used to highlight the initial letter). */
-  word: string;
-  /** Illustration key (SVG drawing / Lottie file name). */
-  picture: string;
-  /** optional pronunciation hint, as IPA in [[ ]] (when the spelling is misleading) */
-  sayAs?: string;
-}
-
-/**
- * The SOUND of a letter (phonics, Montessori style), not its name.
- * The sounds are recorded by a parent in the app (src/screens/record.ts): the label and the kind
- * below drive what they are asked to say. Speech synthesis is never used for an isolated sound.
- */
-export interface LetterSound {
-  /** readable transcription for parents: "mmm", "gue", "a" */
-  label: string;
-  /** the sound in IPA (reference) */
-  ipa: string;
-  /**
-   * hold   : continuous consonant, held ~0.9 s with no vowel ("mmm", "sss")
-   * short  : plosive, very brief with the smallest possible "e" ("be", "gue")
-   * vowel  : vowel sound, medium length ("a", "i")
-   * breath : silent letter (H): a playful little breath, no phoneme
-   */
-  kind: 'hold' | 'short' | 'vowel' | 'breath';
-}
-
-export interface GlyphDef {
-  id: string;
-  /** Character shown in menus. */
-  char: string;
-  set: 'upper' | 'lower' | 'digit';
-  strokes: StrokeDef[];
-  theme: ThemeId;
-  word: RewardWord;
-  /** the sound the theme word really starts with: this is the one the app plays */
-  sound: LetterSound;
-  /** the letter's most common sound, when different (only said in the "big kids" mode) */
-  altSound?: LetterSound;
-}
-
-export const GLYPHS: GlyphDef[] = [
+export const LETTERS: Letter[] = [
   {
     id: 'A',
     char: 'A',
@@ -383,7 +330,3 @@ export const GLYPHS: GlyphDef[] = [
   },
 ];
 
-/** The full alphabet shown on the home screen; letters without data are shown but locked for now. */
-export const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-
-export const glyphById = (id: string) => GLYPHS.find((g) => g.id === id);

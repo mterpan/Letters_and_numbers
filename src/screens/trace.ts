@@ -1,4 +1,5 @@
-import { GLYPHS, glyphById, type GlyphDef } from '../letters';
+import { COLLECTIONS, collectionOf, itemById, neighbour as neighbourOf } from '../collections';
+import type { TraceItem } from '../items';
 import { Stage } from '../stage';
 import { s, place, deg } from '../fx/svg';
 import { Scope, rng, easeInOutSine, easeOutBack, easeOutCubic } from '../fx/anim';
@@ -17,7 +18,8 @@ import { go } from '../router';
 const INK_W = 10.5;
 
 export function traceScreen(root: HTMLElement, glyphId: string, opts: { demo?: boolean } = {}) {
-  const glyph = glyphById(glyphId) ?? GLYPHS[0];
+  const glyph = itemById(glyphId) ?? COLLECTIONS.lettres.items[0];
+  const col = collectionOf(glyph.id);
   const theme = getTheme(glyph.theme);
   const screen = document.createElement('div');
   screen.className = 'screen trace-screen';
@@ -44,15 +46,17 @@ export function traceScreen(root: HTMLElement, glyphId: string, opts: { demo?: b
   const nextBtn = iconButton('bigNext', 'big-next hidden', 'Suivant');
   screen.appendChild(nextBtn);
 
-  const idx = GLYPHS.indexOf(glyph);
-  const neighbour = (d: number) => GLYPHS[(idx + d + GLYPHS.length) % GLYPHS.length].id;
-  bHome.onclick = () => go({ name: 'home' });
+  const neighbour = (d: number) => neighbourOf(glyph.id, d).id;
+  // home goes back to this collection's grid (which has its own home button)
+  bHome.onclick = () => go({ name: 'grid', collection: col.id });
   bPrev.onclick = () => go({ name: 'trace', id: neighbour(-1) }, { transition: true });
   bNext.onclick = () => go({ name: 'trace', id: neighbour(1) }, { transition: true });
   // after the reward: the word screen (speech must start inside this tap on iOS)
   nextBtn.onclick = () => {
     if (opts.demo) go({ name: 'trace', id: neighbour(1), demo: true }, { transition: true });
-    else go({ name: 'word', id: glyph.id });
+    else if (col.id === 'lettres') go({ name: 'word', id: glyph.id });
+    // digits and shapes get their own screen between items in the next steps
+    else go({ name: 'trace', id: neighbour(1) }, { transition: true });
   };
   bRestart.onclick = () => go({ name: 'trace', id: glyph.id, demo: opts.demo });
   bSound.onclick = () => {
@@ -86,13 +90,13 @@ class TraceSession {
 
   constructor(
     private stage: Stage,
-    private glyph: GlyphDef,
+    private glyph: TraceItem,
     private theme: ReturnType<typeof getTheme>,
     private nextBtn: HTMLButtonElement,
     demo: boolean,
   ) {
     this.strokes = glyph.strokes.map((st) => samplePath(st.d));
-    const tol = getSettings().tolerance;
+    const tol = getSettings().tolerance * collectionOf(glyph.id).toleranceScale;
     this.tracers = this.strokes.map((p) => new StrokeTracer(p, defaultTracerOptions(100, tol)));
     this.ctx = {
       stage,
@@ -340,7 +344,7 @@ class TraceSession {
       this.scope.later(0.4, () => this.beginStroke(i + 1));
     } else {
       this.finished = true;
-      markDone(this.glyph.id);
+      markDone(collectionOf(this.glyph.id).id, this.glyph.id);
       this.scope.later(0.35, () => void this.playReward(true));
     }
   }

@@ -7,8 +7,8 @@ import { traceScreen } from './screens/trace';
 import { parentsScreen } from './screens/parents';
 import { wordScreen } from './screens/word';
 import { recordScreen } from './screens/record';
-import { glyphIcon, tileColor } from './screens/home';
-import { glyphById } from './letters';
+import { gridScreen } from './screens/grid';
+import { glyphIcon, tileColor } from './screens/tiles';
 import { waveTransition } from './ui/transition';
 import { registerSW } from 'virtual:pwa-register';
 import { installAudioUnlock, sfx } from './audio';
@@ -37,6 +37,7 @@ function mount(r: Route) {
   teardown?.();
   teardown = null;
   if (r.name === 'home') teardown = homeScreen(root);
+  else if (r.name === 'grid') teardown = gridScreen(root, r.collection);
   else if (r.name === 'trace') teardown = traceScreen(root, r.id, { demo: r.demo });
   else if (r.name === 'word') teardown = wordScreen(root, r.id);
   else if (r.name === 'record') teardown = recordScreen(root, r.id);
@@ -48,8 +49,7 @@ function show(r: Route, o: GoOptions = {}) {
   if (busy) return;
   if (o.transition && r.name === 'trace') {
     busy = true;
-    const ch = glyphById(r.id)?.char ?? 'A';
-    void waveTransition(tileColor(ch), () => mount(r), glyphIcon(r.id, '#ffffff', 13)).then(() => (busy = false));
+    void waveTransition(tileColor(r.id), () => mount(r), glyphIcon(r.id, '#ffffff', 13)).then(() => (busy = false));
   } else mount(r);
 }
 

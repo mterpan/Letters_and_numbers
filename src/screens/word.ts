@@ -6,7 +6,8 @@
  * Taps: the letter replays its sound, the picture replays "mmm… moto", the button replays the
  * whole introduction.
  */
-import { GLYPHS, glyphById } from '../letters';
+import { LETTERS } from '../letters';
+import { neighbour } from '../collections';
 import { getTheme } from '../themes';
 import type { ThemeCtx } from '../themes/types';
 import { s } from '../fx/svg';
@@ -14,7 +15,7 @@ import { iconButton, ICONS } from '../ui/icons';
 import { sfx, isMuted, setMuted, type Playing } from '../audio';
 import { say } from '../speech';
 import { go } from '../router';
-import { glyphIcon, tileColor } from './home';
+import { glyphIcon, tileColor } from './tiles';
 import { customPicture } from './pictures';
 import { getMode, type Step } from '../modes';
 import { playClip } from '../recording/play';
@@ -23,9 +24,9 @@ import { clipKey, listKeys } from '../recording/store';
 const wait = (sec: number) => new Promise<void>((r) => setTimeout(r, sec * 1000));
 
 export function wordScreen(root: HTMLElement, id: string) {
-  const glyph = glyphById(id) ?? GLYPHS[0];
+  const glyph = LETTERS.find((g) => g.id === id) ?? LETTERS[0];
   const mode = getMode();
-  const color = tileColor(glyph.char);
+  const color = tileColor(glyph.id);
   const screen = document.createElement('div');
   screen.className = `screen word-screen mode-${mode.id}`;
   screen.style.setProperty('--c', color);
@@ -187,9 +188,8 @@ export function wordScreen(root: HTMLElement, id: string) {
   sfx.chime();
   const timer = window.setTimeout(() => void sequence(mode.intro), 750);
 
-  const idx = GLYPHS.indexOf(glyph);
-  const next = GLYPHS[(idx + 1) % GLYPHS.length];
-  bHome.onclick = () => go({ name: 'home' });
+  const next = neighbour(glyph.id, 1);
+  bHome.onclick = () => go({ name: 'grid', collection: 'lettres' });
   bSay.onclick = () => void sequence(mode.intro);
   letter.addEventListener('pointerdown', () => void sequence([{ play: 'son' }]));
   pic.addEventListener('pointerdown', () => void sequence([{ play: 'sonMot' }]));

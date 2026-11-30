@@ -1,5 +1,5 @@
 import type { Stage } from '../stage';
-import type { GlyphDef } from '../letters';
+import type { TraceItem } from '../items';
 import type { SampledPath, Pt } from '../engine/geometry';
 import type { TraceLoop } from '../engine/routes';
 import type { Scope, Rng } from '../fx/anim';
@@ -13,7 +13,7 @@ export type ThemeId =
 /** Everything a theme needs to draw on and animate one glyph. */
 export interface ThemeCtx {
   stage: Stage;
-  glyph: GlyphDef;
+  glyph: TraceItem;
   strokes: SampledPath[];
   /** the strokes in tracing order and direction, joined by air jumps: what reward vehicles follow */
   loop: TraceLoop;
