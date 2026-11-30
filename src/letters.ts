@@ -262,6 +262,16 @@ export const GLYPHS: GlyphDef[] = [
     word: { text: 'un train', word: 'train', picture: 'train' },
   },
   {
+    id: 'U',
+    char: 'U',
+    set: 'upper',
+    theme: 'bonbons',
+    strokes: [
+      { d: 'M20 8 L20 62 C20 80 33 92 50 92 C67 92 80 80 80 62 L80 8' }, // d'un seul geste : je descends, je tourne, je remonte
+    ],
+    word: { text: 'une usine à bonbons', word: 'usine', picture: 'bonbons' },
+  },
+  {
     id: 'V',
     char: 'V',
     set: 'upper',
@@ -270,6 +280,48 @@ export const GLYPHS: GlyphDef[] = [
       { d: 'M14 8 L50 92 L86 8' }, // d'un seul geste : je descends, je remonte
     ],
     word: { text: 'une voiture', word: 'voiture', picture: 'voiture' },
+  },
+  {
+    id: 'W',
+    char: 'W',
+    set: 'upper',
+    theme: 'wagonnet',
+    strokes: [
+      { d: 'M8 8 L29 92 L50 26 L71 92 L92 8' }, // d'un seul geste : je descends, je remonte, je descends, je remonte
+    ],
+    word: { text: 'un wagonnet', word: 'wagonnet', picture: 'wagonnet' },
+  },
+  {
+    id: 'X',
+    char: 'X',
+    set: 'upper',
+    theme: 'xylophone',
+    strokes: [
+      { d: 'M18 8 L82 92' }, // d'en haut à gauche vers en bas à droite
+      { d: 'M82 8 L18 92' }, // d'en haut à droite vers en bas à gauche
+    ],
+    word: { text: 'un xylophone', word: 'xylophone', picture: 'xylophone' },
+  },
+  {
+    id: 'Y',
+    char: 'Y',
+    set: 'upper',
+    theme: 'yoyo',
+    strokes: [
+      { d: 'M18 8 L50 50' }, // le bras gauche, jusqu'au milieu
+      { d: 'M82 8 L50 50 L50 92' }, // le bras droit puis la jambe, d'un seul geste
+    ],
+    word: { text: 'un yoyo', word: 'yoyo', picture: 'yoyo' },
+  },
+  {
+    id: 'Z',
+    char: 'Z',
+    set: 'upper',
+    theme: 'zebre',
+    strokes: [
+      { d: 'M18 8 L82 8 L18 92 L82 92' }, // d'un seul geste : en haut, la diagonale, en bas
+    ],
+    word: { text: 'un zèbre', word: 'zèbre', picture: 'zebre' },
   },
 ];
 

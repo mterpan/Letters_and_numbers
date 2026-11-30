@@ -267,6 +267,26 @@ export const sfx = {
   hiss() {
     noise(0, 0.6, { freq: 5000, q: 1.5, vol: 0.09, attack: 0.08 });
   },
+  /** candy / gem "ding" */
+  ding(pitch = 1) {
+    tone(1320 * pitch, 0, 0.35, { type: 'sine', vol: 0.09 });
+    tone(2640 * pitch, 0, 0.2, { type: 'sine', vol: 0.03 });
+  },
+  /** xylophone bar n (C major scale, wraps to the next octave) */
+  xylo(n: number) {
+    const scale = [0, 2, 4, 5, 7, 9, 11];
+    const midi = 72 + scale[((n % 7) + 7) % 7] + 12 * Math.floor(n / 7) % 24;
+    tone(NOTE(midi), 0, 0.5, { type: 'sine', vol: 0.14, attack: 0.003 });
+    tone(NOTE(midi) * 4, 0, 0.12, { type: 'sine', vol: 0.03, attack: 0.003 });
+  },
+  clipclop() {
+    noise(0, 0.04, { freq: 1200, q: 3, vol: 0.12 });
+    noise(0.12, 0.04, { freq: 900, q: 3, vol: 0.1 });
+  },
+  neigh() {
+    tone(600, 0, 0.6, { type: 'sawtooth', slideTo: 900, vol: 0.04, vibrato: 40 });
+    tone(800, 0.25, 0.5, { type: 'triangle', slideTo: 400, vol: 0.05, vibrato: 30 });
+  },
   rumble() {
     noise(0, 0.5, { freq: 160, q: 0.7, vol: 0.18, type: 'lowpass' });
   },
