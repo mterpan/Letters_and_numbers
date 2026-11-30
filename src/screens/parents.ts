@@ -48,6 +48,7 @@ export function parentsScreen(root: HTMLElement) {
         <h2>Crédits</h2>
         <p class="hint">Illustrations, animations et sons créés pour cette application (SVG et Web Audio). Police Andika © SIL International, licence SIL Open Font License 1.1. Sons des lettres et des mots : synthèse vocale Piper, voix « fr_FR-siwis-medium » entraînée sur le corpus SIWIS (Université d’Édimbourg), licence CC BY 4.0. Détails dans ASSETS.md du dépôt.</p>
       </section>
+      <p class="hint" style="margin-top:18px">Version : ${__APP_VERSION__}</p>
       <button class="close">Fermer</button>
     </div>`;
 

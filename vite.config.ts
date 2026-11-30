@@ -4,13 +4,19 @@ import { VitePWA } from 'vite-plugin-pwa';
 // BASE_PATH is set by the GitHub Action to "/<repo>/" for GitHub Pages; "./" locally.
 const base = process.env.BASE_PATH ?? './';
 
+// shown in the parents' area to check which version a device runs
+const stamp = new Date().toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const sha = (process.env.GITHUB_SHA ?? 'local').slice(0, 7);
+
 export default defineConfig({
   base,
+  define: { __APP_VERSION__: JSON.stringify(`${stamp} (${sha})`) },
   server: { host: true },
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',
-      injectRegister: 'auto',
+      // registered from src/main.ts (virtual:pwa-register) to check for updates on every return
+      injectRegister: false,
       includeAssets: ['icons/apple-touch-icon.png', 'icons/icon.svg'],
       manifest: {
         name: 'Lettres — j’apprends à tracer',

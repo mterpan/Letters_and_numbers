@@ -9,10 +9,27 @@ import { wordScreen } from './screens/word';
 import { glyphIcon, tileColor } from './screens/home';
 import { glyphById } from './letters';
 import { waveTransition } from './ui/transition';
+import { registerSW } from 'virtual:pwa-register';
 import { installAudioUnlock, sfx } from './audio';
 import { primeSpeech } from './speech';
 
 const root = document.getElementById('app')!;
+
+// Offline app: the service worker keeps a copy of the app. Look for a new version at start-up,
+// every time the app comes back to the foreground and every 30 minutes; when one is installed the
+// page reloads itself (autoUpdate), so installed web apps on iOS no longer stay on an old version.
+registerSW({
+  immediate: true,
+  onRegisteredSW(_url, reg) {
+    if (!reg) return;
+    const check = () => {
+      if (navigator.onLine) void reg.update().catch(() => {});
+    };
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && check());
+    window.addEventListener('focus', check);
+    setInterval(check, 30 * 60 * 1000);
+  },
+});
 let teardown: (() => void) | null = null;
 
 function mount(r: Route) {
