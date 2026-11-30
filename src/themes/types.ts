@@ -10,7 +10,7 @@ export type ThemeId =
   | 'igloo' | 'jungle' | 'kayak' | 'lapin' | 'moto' | 'neige' | 'oiseau' | 'otarie' | 'papillon' | 'quilles'
   | 'robot' | 'serpent' | 'train' | 'bonbons' | 'voiture' | 'wagonnet' | 'xylophone' | 'yoyo' | 'zebre'
   // shapes (graphisme)
-  | 'mer';
+  | 'mer' | 'pluie' | 'toboggan' | 'mare' | 'guirlandes' | 'montagnes' | 'chateau' | 'soleil' | 'looping' | 'coquille' | 'maison' | 'pizza';
 
 /** Everything a theme needs to draw on and animate one glyph. */
 export interface ThemeCtx {

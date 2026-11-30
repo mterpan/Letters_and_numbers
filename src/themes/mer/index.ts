@@ -18,6 +18,7 @@ import { sfx } from '../../audio';
 import { starBurst } from '../../fx/particles';
 import type { ThemeCtx, ThemeModule, RewardRun } from '../types';
 import { celebrate, prepReveal, sweepStrokes, fadeGhost, fadeInk } from '../common/celebrate';
+import { gradient, sideCloud, gulls } from '../side/kit';
 
 const SEA = { top: '#4fb8ee', mid: '#2f8fd8', deep: '#1c5fa8', crest: '#ffffff', calm: '#5aaee6' };
 /** level of the calm sea before the waves are drawn, and of the flat sea on each side after */
@@ -90,22 +91,6 @@ function drawWhale(): SVGGElement {
 // decor
 // ---------------------------------------------------------------------------------------------
 
-function gradient(ctx: ThemeCtx, id: string, stops: Array<[number, string]>) {
-  const lg = s('linearGradient', { id, x1: 0, y1: 0, x2: 0, y2: 1 });
-  for (const [o, c] of stops) lg.appendChild(s('stop', { offset: o, 'stop-color': c }));
-  ctx.stage.defs.appendChild(lg);
-  return `url(#${id})`;
-}
-
-function sideCloud(scale: number): SVGGElement {
-  const g = s('g', { fill: P.white });
-  g.appendChild(s('ellipse', { cx: 0, cy: 0, rx: 9 * scale, ry: 3.4 * scale }));
-  g.appendChild(s('circle', { cx: -3.4 * scale, cy: -2.4 * scale, r: 3.6 * scale }));
-  g.appendChild(s('circle', { cx: 2 * scale, cy: -3.6 * scale, r: 4.4 * scale }));
-  g.appendChild(s('ellipse', { cx: 0, cy: 1.6 * scale, rx: 8 * scale, ry: 1.4 * scale, fill: '#e3f2fd' }));
-  return g;
-}
-
 /** things on the far horizon, hidden once the sea swells up */
 const horizonThings = new WeakMap<ThemeCtx, SVGElement[]>();
 
@@ -116,7 +101,7 @@ function seaScenery(ctx: ThemeCtx) {
   const T = y - 20;
   const B = y + h + 20;
   const g = ctx.stage.layers.ground;
-  g.appendChild(s('rect', { x: L, y: T, width: R - L, height: B - T, fill: gradient(ctx, 'mer-sky', [[0, '#8fd3ff'], [0.55, '#cdeefe'], [1, '#fff4dc']]) }));
+  g.appendChild(s('rect', { x: L, y: T, width: R - L, height: B - T, fill: gradient(ctx, [[0, '#8fd3ff'], [0.55, '#cdeefe'], [1, '#fff4dc']]) }));
   // the sun, with slowly turning rays (tap: it spins and sparkles)
   const sun = { x: Math.min(R - 30, 86), y: Math.max(T + 34, 12) };
   const rays = s('g', { class: 'spin' });
@@ -160,7 +145,7 @@ function seaScenery(ctx: ThemeCtx) {
   g.appendChild(isl);
   horizonThings.set(ctx, [isl]);
   // the calm sea, low on the horizon
-  g.appendChild(s('rect', { x: L, y: HORIZON, width: R - L, height: B - HORIZON, fill: gradient(ctx, 'mer-calm', [[0, SEA.calm], [0.35, SEA.mid], [1, SEA.deep]]) }));
+  g.appendChild(s('rect', { x: L, y: HORIZON, width: R - L, height: B - HORIZON, fill: gradient(ctx, [[0, SEA.calm], [0.35, SEA.mid], [1, SEA.deep]]) }));
   g.appendChild(s('rect', { x: L, y: HORIZON - 0.4, width: R - L, height: 0.9, fill: P.white, opacity: 0.6 }));
   for (let i = 0; i < Math.round(w / 10); i++) {
     g.appendChild(s('ellipse', { cx: ctx.rand.range(L, R), cy: ctx.rand.range(HORIZON + 2, HORIZON + 14), rx: ctx.rand.range(1.5, 4), ry: 0.35, fill: P.white, class: 'shimmer', style: `animation-delay:${(-ctx.rand() * 3).toFixed(2)}s` }));
@@ -209,39 +194,6 @@ function seaScenery(ctx: ThemeCtx) {
   gulls(ctx, T + 16, LEVEL - 30);
 }
 
-/** Seagulls gliding across the sky band only (never in front of the sea). */
-function gulls(ctx: ThemeCtx, y0: number, y1: number) {
-  const spawn = () => {
-    if (ctx.scope.dead) return;
-    const vb = ctx.stage.vb;
-    const fromLeft = Math.random() < 0.5;
-    const yy = y0 + Math.random() * Math.max(1, y1 - y0);
-    const flock = Array.from({ length: 2 + Math.floor(Math.random() * 2) }, (_, i) => {
-      const g = s('g');
-      const wing = s('path', { fill: 'none', stroke: P.ink, 'stroke-width': 0.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.7 });
-      g.appendChild(wing);
-      ctx.stage.layers.sky.appendChild(g);
-      return { g, wing, dx: -i * 6, dy: (i % 2 ? 1 : -1) * i * 2.5, ph: Math.random() * 6 };
-    });
-    let gx = fromLeft ? vb.x - 10 : vb.x + vb.w + 10;
-    const v = (fromLeft ? 1 : -1) * 11;
-    ctx.scope.add((dt, t) => {
-      gx += v * dt;
-      for (const b of flock) {
-        const flap = Math.sin(t * 7 + b.ph) * 1.3;
-        b.wing.setAttribute('d', `M-2.4 ${flap} Q-1.2 0 0 0.6 Q1.2 0 2.4 ${flap}`);
-        place(b.g, gx + b.dx * Math.sign(v), yy + b.dy + Math.sin(t * 1.1 + b.ph), 0, 1.1);
-      }
-      if (fromLeft ? gx > vb.x + vb.w + 30 : gx < vb.x - 30) {
-        flock.forEach((b) => b.g.remove());
-        ctx.scope.later(3 + Math.random() * 5, spawn);
-        return false;
-      }
-    });
-  };
-  ctx.scope.later(1 + Math.random() * 2, spawn);
-}
-
 // ---------------------------------------------------------------------------------------------
 // the swelling sea
 // ---------------------------------------------------------------------------------------------
@@ -286,7 +238,7 @@ function buildSea(ctx: ThemeCtx): { sea: Sea; reveal: (front: number, k: number)
   const water = s('g');
   const rise = s('g');
   group.appendChild(rise);
-  water.appendChild(s('path', { d: `${surfD} L${R} ${B} L${L} ${B} Z`, fill: gradient(ctx, 'mer-water', [[0, SEA.top], [0.25, SEA.mid], [1, SEA.deep]]) }));
+  water.appendChild(s('path', { d: `${surfD} L${R} ${B} L${L} ${B} Z`, fill: gradient(ctx, [[0, SEA.top], [0.25, SEA.mid], [1, SEA.deep]]) }));
   // swells inside the water, drifting with the waves
   for (const [dy, op] of [
     [6, 0.45],

@@ -457,4 +457,33 @@ export const sfx = {
   rumble() {
     noise(0, 0.5, { freq: 160, q: 0.7, vol: 0.18, type: 'lowpass' });
   },
+  /** goat "bêê" */
+  bleat() {
+    tone(560, 0, 0.5, { type: 'sawtooth', slideTo: 470, vol: 0.05, vibrato: 45, attack: 0.03 });
+    tone(1120, 0, 0.45, { type: 'triangle', slideTo: 940, vol: 0.025, vibrato: 60, attack: 0.03 });
+  },
+  /** door "toc toc" */
+  knock() {
+    for (const at of [0, 0.18]) {
+      noise(at, 0.06, { freq: 420, q: 4, vol: 0.22 });
+      tone(180, at, 0.08, { type: 'triangle', vol: 0.12 });
+    }
+  },
+  /** snail "slurp" */
+  slurp() {
+    noise(0, 0.3, { freq: 500, q: 5, vol: 0.09, sweepTo: 1800 });
+    tone(300, 0.05, 0.25, { type: 'sine', slideTo: 900, vol: 0.05 });
+  },
+  /** castle trumpet "ta-ta-taaa" */
+  trumpet() {
+    [0, 0.16, 0.32].forEach((at, i) => {
+      const f = NOTE([67, 67, 72][i]);
+      tone(f, at, i === 2 ? 0.6 : 0.13, { type: 'sawtooth', vol: 0.05, attack: 0.02, vibrato: i === 2 ? 6 : 0 });
+      tone(f * 2, at, i === 2 ? 0.5 : 0.12, { type: 'square', vol: 0.015, attack: 0.02 });
+    });
+  },
+  /** small plane engine "vrrr" (pitch follows speed) */
+  propeller(pitch = 1) {
+    tone(110 * pitch, 0, 0.5, { type: 'sawtooth', vol: 0.035, vibrato: 18 * pitch, attack: 0.05 });
+  },
 };
