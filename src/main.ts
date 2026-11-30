@@ -7,6 +7,7 @@ import { traceScreen } from './screens/trace';
 import { parentsScreen } from './screens/parents';
 import { wordScreen } from './screens/word';
 import { recordScreen } from './screens/record';
+import { shapeBreakScreen } from './screens/shapebreak';
 import { gridScreen } from './screens/grid';
 import { glyphIcon, tileColor } from './screens/tiles';
 import { waveTransition } from './ui/transition';
@@ -41,6 +42,7 @@ function mount(r: Route) {
   else if (r.name === 'trace') teardown = traceScreen(root, r.id, { demo: r.demo });
   else if (r.name === 'word') teardown = wordScreen(root, r.id);
   else if (r.name === 'record') teardown = recordScreen(root, r.id);
+  else if (r.name === 'shape') teardown = shapeBreakScreen(root, r.id);
   else teardown = parentsScreen(root);
 }
 
@@ -77,6 +79,7 @@ const hash = new URLSearchParams(location.hash.slice(1));
 if (hash.get('demo')) show({ name: 'trace', id: hash.get('demo')!, demo: true });
 else if (hash.get('trace')) show({ name: 'trace', id: hash.get('trace')! });
 else if (hash.get('word')) show({ name: 'word', id: hash.get('word')! });
+else if (hash.get('shape')) show({ name: 'shape', id: hash.get('shape')! });
 else if (hash.has('parents')) {
   // back from the recording screen (reloaded to leave iOS "call" audio mode)
   history.replaceState(null, '', location.pathname + location.search);

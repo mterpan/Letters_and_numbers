@@ -55,8 +55,8 @@ export function traceScreen(root: HTMLElement, glyphId: string, opts: { demo?: b
   nextBtn.onclick = () => {
     if (opts.demo) go({ name: 'trace', id: neighbour(1), demo: true }, { transition: true });
     else if (col.id === 'lettres') go({ name: 'word', id: glyph.id });
-    // digits and shapes get their own screen between items in the next steps
-    else go({ name: 'trace', id: neighbour(1) }, { transition: true });
+    else if (col.id === 'formes') go({ name: 'shape', id: glyph.id });
+    else go({ name: 'number', id: glyph.id });
   };
   bRestart.onclick = () => go({ name: 'trace', id: glyph.id, demo: opts.demo });
   bSound.onclick = () => {

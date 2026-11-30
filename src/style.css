@@ -446,6 +446,36 @@ button {
   }
 }
 
+/* ---------- screen between two shapes / digits ---------- */
+.break-card {
+  position: relative;
+  width: min(90vw, 64vh, 620px);
+  aspect-ratio: 4 / 5;
+  border-radius: 32px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 10px 0 rgba(61, 58, 92, 0.14), 0 0 0 6px #fff;
+  animation: pic-in 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@media (orientation: landscape) {
+  .break-card {
+    aspect-ratio: 4 / 3;
+    width: min(70vw, 100vh, 760px);
+  }
+}
+.break-stage {
+  position: absolute;
+  inset: 0;
+}
+.word-letter.break-badge {
+  top: 12px;
+  left: 12px;
+  width: 64px;
+  height: 64px;
+  padding: 8px;
+  z-index: 2;
+}
+
 /* ---------- parents ---------- */
 .parents-screen {
   overflow-y: auto;
