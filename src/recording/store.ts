@@ -121,7 +121,7 @@ export async function importAll(file: Blob): Promise<number> {
   if (data.app !== 'lettres' || data.kind !== 'sons' || !data.clips) throw new Error('format');
   let n = 0;
   for (const [key, c] of Object.entries(data.clips)) {
-    if (!/^[A-Z0-9]+-(son|mot|phrase)$/.test(key) || !c?.pcm16 || !(c.sampleRate > 0)) continue;
+    if (!/^[A-Za-z0-9]+-(son|mot|phrase)$/.test(key) || !c?.pcm16 || !(c.sampleRate > 0)) continue;
     const bytes = base64ToBytes(c.pcm16);
     await putClip(key, new Int16Array(bytes.buffer, 0, bytes.byteLength >> 1), c.sampleRate);
     n++;

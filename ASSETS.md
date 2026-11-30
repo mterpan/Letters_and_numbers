@@ -10,8 +10,8 @@
 | Train : locomotive, tender, wagons (rondins, balles, animaux), draisine, tunnels, heurtoirs, quai, voyageurs | `src/themes/train/drawings.ts` | dessiné en SVG dans le code | celle du dépôt |
 | Rails, traverses, ballast | `src/themes/train/index.ts` | généré à partir du chemin de chaque lettre | celle du dépôt |
 | Particules (fumée, étoiles, confettis, feux d'artifice) | `src/fx/particles.ts` | Canvas 2D | celle du dépôt |
-| Sons (sifflet, tchou, clics, carillons, fanfare…) | `src/audio.ts` | synthétisés avec Web Audio | celle du dépôt |
-| Tous les décors et personnages des 26 thèmes | `src/themes/*/`, `src/themes/scenery.ts` | dessinés en SVG dans le code | celle du dépôt |
+| Sons (sifflet, tchou, clics, carillons, fanfare, bêlement, toc-toc, trompette…) | `src/audio.ts` | synthétisés avec Web Audio | celle du dépôt |
+| Tous les décors et personnages des thèmes (lettres, formes, chiffres), objets à compter, mains | `src/themes/*/`, `src/themes/scenery.ts`, `src/count.ts`, `src/screens/numberbreak.ts` | dessinés en SVG dans le code | celle du dépôt |
 | Icônes de l'application | `public/icons/` | dessinées en SVG pour le projet, PNG générés à partir du SVG | celle du dépôt |
 | Illustrations de l'écran « mot » | `src/screens/pictures.ts` + personnages des thèmes | dessinées en SVG dans le code | celle du dépôt |
 | Police **Andika** (écran « mot ») | paquet npm `@fontsource/andika` | © SIL International, https://software.sil.org/andika/ | **SIL Open Font License 1.1** : diffusion libre, crédit dans l'écran Crédits (espace parents) |

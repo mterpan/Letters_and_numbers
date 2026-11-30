@@ -1,5 +1,5 @@
 /** What the parent is asked to say for each clip, with a tip adapted to the kind of sound. */
-import type { GlyphDef, LetterSound } from '../items';
+import type { GlyphDef, LetterSound, TraceItem } from '../items';
 import type { ClipKind } from './store';
 
 export interface Prompt {
@@ -63,3 +63,36 @@ export function promptsFor(g: GlyphDef): Prompt[] {
     },
   ];
 }
+
+/** Prompts for any item: letters (sound, word, sentence), digits (the number word), shapes (name). */
+export function promptsForItem(item: TraceItem): Prompt[] {
+  if (item.set === 'upper' || item.set === 'lower') return promptsFor(item as GlyphDef);
+  if (item.set === 'digit') {
+    const list: Prompt[] = [
+      {
+        kind: 'mot',
+        title: 'Le nombre',
+        say: q(item.word.word),
+        tip: 'Pour compter : dites le nombre simplement, sans « le ». Sans enregistrement, c’est la voix de l’appareil qui compte.',
+        optional: false,
+        maxSeconds: 4,
+      },
+    ];
+    if (item.value === 0)
+      list.push({ kind: 'phrase', title: 'La phrase du zéro', say: '« Zéro, il n’y a plus rien ! »', tip: 'Facultatif : dite à la fin du zéro, quand tout a disparu.', optional: true, maxSeconds: 6 });
+    return list;
+  }
+  return [
+    {
+      kind: 'mot',
+      title: 'Le nom de la forme',
+      say: q(item.word.text),
+      tip: 'Facultatif : dit en mode Grand sur l’écran entre deux formes. Sans enregistrement, c’est la voix de l’appareil.',
+      optional: true,
+      maxSeconds: 4,
+    },
+  ];
+}
+
+/** The recording that matters most for each kind of item (counted in the progress line). */
+export const mainKind = (item: TraceItem): ClipKind => (item.set === 'upper' || item.set === 'lower' ? 'son' : 'mot');

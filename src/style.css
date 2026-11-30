@@ -665,6 +665,23 @@ button {
 }
 
 /* recording screen */
+.rec-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0 4px;
+}
+.rec-tab {
+  flex: 1;
+  min-height: 46px;
+  border-radius: 14px;
+  background: #fff3dc;
+  font-weight: 700;
+  border: 3px solid transparent;
+}
+.rec-tab.on {
+  border-color: var(--accent);
+  background: #ffe8c7;
+}
 .rec-strip {
   display: flex;
   gap: 6px;

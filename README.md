@@ -1,12 +1,46 @@
-# Lettres : j'apprends à tracer les lettres
+# Lettres : j'apprends à tracer les formes, les lettres et les chiffres
 
-Application pour enfants de 3-4 ans, en français : on trace chaque lettre majuscule avec le doigt, dans l'ordre et le sens enseignés en maternelle, puis la lettre prend vie. Chaque lettre a son propre thème et son propre décor, et le thème rejoue exactement le tracé de l'enfant : un avion roule et décolle sur le A, un bateau navigue sur le B, un train parcourt le T…
+Application pour enfants de 3 à 5 ans, en français : on trace avec le doigt des **formes** (graphisme), les **lettres** majuscules et les **chiffres**, dans l'ordre et le sens enseignés en maternelle, puis le tracé prend vie. Chaque élément a son propre thème et son propre décor, et le thème rejoue exactement le tracé de l'enfant : un avion roule et décolle sur le A, un bateau surfe sur les vagues, trois petites voitures se garent sur le 3…
 
 **Version en ligne : https://mterpan.github.io/Letters_and_numbers/**
 
 C'est une application web installable (PWA) : pas d'App Store, pas de compte. Une fois installée, elle s'ouvre en plein écran comme une vraie app et fonctionne **sans connexion**.
 
-## Les 26 thèmes
+## Les trois collections
+
+### Formes (graphisme)
+
+Des tracés de pré-écriture, dans l'ordre de difficulté habituel en maternelle, tracés de gauche à droite. La tolérance est un peu plus large que pour les lettres. Les séries se font souvent d'un seul geste, et les formes fermées sont validées quand le doigt revient au point de départ.
+
+| Forme | Tracé | Scène |
+|---|---|---|
+| Traits debout ×3 | de haut en bas | la pluie : une goutte tombe et rebondit dans les flaques, puis soleil et arc-en-ciel |
+| Traits couchés ×3 | de gauche à droite | des routes, des voitures les parcourent |
+| Traits penchés ×3 | du haut-gauche vers le bas-droite | des toboggans, des enfants glissent dans le bac à sable |
+| Ponts ×4 | un seul geste | une grenouille saute de nénuphar en nénuphar |
+| Coupes ×4 | un seul geste | des guirlandes et des lampions qu'un oiseau allume |
+| Vagues ×3 | un seul geste | la mer, un voilier, un dauphin, une baleine |
+| Zigzags | un seul geste, départ en bas | des montagnes, une chèvre saute de sommet en sommet |
+| Créneaux | un seul geste | un château fort, un chevalier, des drapeaux |
+| Rond | fermé, départ en haut, sens inverse des aiguilles d'une montre | un soleil qui s'allume et sourit |
+| Boucles ×3 | un seul geste | un avion acrobate et sa traînée de fumée |
+| Spirale | de l'extérieur vers le centre | un escargot qui rentre dans sa coquille |
+| Carré | fermé, départ en haut à gauche, on descend d'abord | une maison qui s'anime |
+| Triangle | fermé, départ en haut | une part de pizza garnie au passage d'une souris |
+
+Après chaque forme, la scène est rejouée en petit avec un bruitage lié au thème (« plouf », « vroum »…). En mode Grand, le nom de la forme est dit.
+
+### Chiffres (0 à 9)
+
+Les traits suivent les modèles d'écriture de maternelle : le 0 part du haut et tourne dans le sens inverse des aiguilles d'une montre, le 4 et le 5 se font en deux traits (la barre du 5 en dernier), le 7 sans barre. Une fois le chiffre tracé, son thème s'anime, puis **autant d'objets que sa valeur apparaissent un par un** pendant qu'une voix compte (« un… deux… trois ! ») ; toucher les objets fait recompter. Pour le 0, des étoiles disparaissent une à une : « zéro, il n'y a plus rien ! ».
+
+| 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|
+| fusée, étoiles | avion | bateaux | voitures | wagons | papillons | grenouilles | œufs de dinosaure | poissons pour l'otarie | quilles |
+
+Écran entre deux chiffres : **Petit**, le chiffre et sa collection d'objets, la voix compte ; **Moyen**, en plus les doigts de la main (pouce en premier) ; **Grand**, en plus le mot écrit (« trois »).
+
+### Lettres : les 26 thèmes
 
 Chaque thème porte le nom d'un mot qui commence par sa lettre. Après la récompense, ce mot sert à faire entendre le son de la lettre (« mmm… moto »).
 
@@ -23,10 +57,11 @@ Chaque thème porte le nom d'un mot qui commence par sa lettre. Après la récom
 ## Comment ça se passe pour l'enfant
 
 1. **Accueil** : trois grandes tuiles animées, sans texte : **Formes** (une vague), **Lettres** (un A), **Chiffres** (un 3). Chacune ouvre la grille de sa collection, où une étoile apparaît sur ce qui est déjà réussi (progression gardée par collection).
-2. **Tracé** : la lettre apparaît en grand. Un point rouge qui pulse montre où commencer, des petites flèches montrent le sens, et le personnage du thème fait le geste une fois. L'enfant trace ; le trait se remplit derrière son doigt. S'il sort du trait ou recule, rien ne se passe (pas d'erreur, pas de son négatif). S'il lève le doigt, il reprend là où il s'était arrêté.
+2. **Tracé** : la forme, la lettre ou le chiffre apparaît en grand. Un point rouge qui pulse montre où commencer, des petites flèches montrent le sens, et le personnage du thème fait le geste une fois. L'enfant trace ; le trait se remplit derrière son doigt. S'il sort du trait ou recule, rien ne se passe (pas d'erreur, pas de son négatif). S'il lève le doigt, il reprend là où il s'était arrêté.
 3. **Récompense** : la lettre se transforme (piste, route, rivière, rails, fleurs…), puis le thème s'anime en suivant les traits dans l'ordre et le sens du tracé. Entre deux traits, le personnage plonge dans l'étoile d'arrivée et ressort au point rouge suivant, comme le doigt qu'on lève. Final en feu d'artifice. On peut toucher les personnages et le décor pour les faire réagir.
-4. **Le son de la lettre** : la lettre et une illustration ; on entend le son de la lettre, pas son nom (« mmm », « mmm », puis « mmm… moto »), et la lettre pulse en même temps. Toucher la lettre rejoue le son, toucher l'image rejoue « mmm… moto ». Ce qui est montré dépend du mode choisi par les parents (voir plus bas).
-5. **Transition** : une vague de couleur emmène vers la lettre suivante.
+4. **Entre deux éléments** : pour une lettre, son son (voir ci-dessous) ; pour une forme, la scène rejouée en petit ; pour un chiffre, la collection comptée.
+   **Le son de la lettre** : la lettre et une illustration ; on entend le son de la lettre, pas son nom (« mmm », « mmm », puis « mmm… moto »), et la lettre pulse en même temps. Toucher la lettre rejoue le son, toucher l'image rejoue « mmm… moto ». Ce qui est montré dépend du mode choisi par les parents (voir plus bas).
+5. **Transition** : une vague de couleur emmène vers l'élément suivant de la collection.
 
 ## Installer l'application
 
@@ -52,20 +87,20 @@ Chaque thème porte le nom d'un mot qui commence par sa lettre. Après la récom
 
 Sur l'accueil, **appui long de 2 secondes** sur l'engrenage pâle en haut à droite (un anneau se remplit). On y trouve :
 
-- **Démo des récompenses** : joue directement l'animation de n'importe quelle lettre, sans tracer.
+- **Démo des récompenses** : joue directement l'animation de n'importe quelle forme, lettre ou chiffre, sans tracer.
 - **Tolérance du tracé** : de « Précis » à « Facile » (distance autorisée entre le doigt et la lettre).
-- **Écran entre les lettres** : trois modes selon l'âge.
+- **Écran entre les lettres** (et entre les chiffres et les formes) : trois modes selon l'âge.
   - **Petit** (3 ans, par défaut) : le son seulement, aucun texte ; le nom de la lettre n'est jamais dit.
   - **Moyen** (4 ans) : le son et le mot écrit en minuscules, l'initiale s'allume quand son son est joué.
   - **Grand** (5 ans) : « La lettre M fait mmm, comme dans moto », le mot écrit, la majuscule à côté de la minuscule.
-- **Sons des lettres** : l'enregistrement guidé (voir ci-dessous).
+- **Sons des lettres** : l'enregistrement guidé (voir ci-dessous), aussi pour les nombres et les noms des formes.
 - **Voix de l'appareil** : utilisée pour les mots qui ne sont pas enregistrés, avec un bouton pour la tester.
 - **Progression** : effacer les étoiles gagnées.
 - **Crédits**.
 
 Le bouton haut-parleur (accueil, tracé, écran mot) coupe tous les sons et la voix.
 
-### Enregistrer les sons des lettres
+### Enregistrer les sons des lettres, les nombres et les noms des formes
 
 Les voix de synthèse prononcent très mal les sons isolés (« mmm », « sss », « be »), alors les sons sont enregistrés par un parent, une seule fois, depuis l'espace parents → **Enregistrer les sons** (environ 10 minutes pour les 26 lettres).
 
@@ -74,6 +109,7 @@ Les voix de synthèse prononcent très mal les sons isolés (« mmm », « sss �
 - **Le son** est le seul enregistrement nécessaire. **Le mot** (« moto ») est facultatif : sans lui, c'est la voix de l'appareil qui le dit. **La phrase** du mode Grand est facultative aussi : sans elle, l'app enchaîne le son et le mot.
 - Une lettre sans son enregistré n'en joue pas : mieux vaut pas de son qu'un son faux.
 - Les enregistrements restent sur l'appareil et fonctionnent hors ligne. **Exporter** crée un fichier `lettres-sons.json` (sur iPhone : « Enregistrer dans Fichiers » ou AirDrop), **Importer** le charge sur un autre appareil.
+- Onglet **Chiffres** : les nombres de « zéro » à « neuf », qui servent à compter, et la phrase du zéro. Onglet **Formes** : leurs noms (« des vagues »), dits en mode Grand. Sans enregistrement, c'est la voix de l'appareil.
 - Au premier enregistrement, le navigateur demande l'accès au micro. S'il a été refusé : sur iPhone, **Réglages → Safari → Micro**.
 
 ## Dépannage
@@ -126,7 +162,8 @@ Raccourcis dans l'adresse :
 - `#trace=A` ouvre directement le tracé du A ;
 - `#demo=A` joue directement sa récompense ;
 - `#word=A` affiche directement son écran « mot » ;
-- `#record=A` ouvre l'enregistrement des sons sur la lettre A.
+- `#record=A` ouvre l'enregistrement des sons sur la lettre A ;
+- `#shape=vagues` et `#number=3` ouvrent l'écran entre deux formes / deux chiffres.
 
 Technique : Vite + TypeScript sans framework ; tout est dessiné en SVG dans le code, particules en Canvas 2D, bruitages synthétisés avec Web Audio (aucun fichier son), sons des lettres enregistrés dans l'app (MediaRecorder, IndexedDB), mots avec `speechSynthesis` quand ils ne sont pas enregistrés, PWA avec `vite-plugin-pwa` (Workbox). Poids total ≈ 0,5 Mo.
 
@@ -145,14 +182,16 @@ Technique : Vite + TypeScript sans framework ; tout est dessiné en SVG dans le 
 | `src/themes/<theme>/` | Un thème = un module : décor, objet de démonstration, transformation, récompense, réactions au tap |
 | `src/themes/common/` | Briques partagées : `Convoy` (personnages qui rejouent le tracé), repères point rouge / étoile, final, roues et ombres |
 | `src/themes/scenery.ts`, `decor.ts` | Décors vus du dessus, un par thème |
-| `src/screens/` | Écrans : accueil, tracé, mot (+ illustrations), espace parents, enregistrement des sons |
+| `src/screens/` | Écrans : accueil, grilles, tracé, mot (+ illustrations), entre deux formes, entre deux chiffres, espace parents, enregistrement des sons |
+| `src/themes/side/kit.ts` | Briques des scènes vues de face des formes (ciel, soleil, nuages, collines, « coureur » qui rejoue le tracé) |
+| `src/count.ts` | Le comptage des chiffres (objets qui apparaissent un par un, voix qui compte, scène du zéro) |
 | `src/audio.ts`, `src/speech.ts` | Sons synthétisés et lecture vocale (avec les contournements nécessaires pour iOS) |
 | `src/ui/transition.ts` | Transition « vague » entre les lettres |
 | `ASSETS.md` | Origine et licence de chaque élément visuel ou sonore |
 
-### Ajouter ou ajuster une lettre
+### Ajouter ou ajuster une lettre, un chiffre ou une forme
 
-Chaque lettre se déclare dans `src/letters.ts`, dans une boîte de 100 × 100 (y vers le bas, haut des majuscules à y = 8, ligne de base à y = 92). Chaque trait est écrit **dans le sens où il doit être tracé**, et son point de départ devient le point rouge :
+Les trois collections ont le même format (`src/items.ts`) : chaque élément se déclare dans `src/letters.ts`, `src/numbers.ts` ou `src/shapes.ts`. Une lettre se déclare dans une boîte de 100 × 100 (y vers le bas, haut des majuscules à y = 8, ligne de base à y = 92). Chaque trait est écrit **dans le sens où il doit être tracé**, et son point de départ devient le point rouge :
 
 ```ts
 {
@@ -166,12 +205,12 @@ Chaque lettre se déclare dans `src/letters.ts`, dans une boîte de 100 × 100 (
 }
 ```
 
-Le champ `set` (`upper` / `lower` / `digit`) est prévu pour ajouter les minuscules et les chiffres sans changer le moteur : il suffit de déclarer de nouvelles entrées et de les afficher sur l'accueil.
+Un chiffre a en plus `value` (le nombre d'objets à compter) ; une forme fermée a `closed: true` (son chemin finit à son point de départ). Le champ `set` (`upper` / `lower` / `digit` / `shape`) permettra aussi d'ajouter les minuscules sans changer le moteur. Les collections (ordre, grille, tolérance) sont déclarées dans `src/collections.ts`.
 
 ### Ajouter un thème
 
 1. Créer `src/themes/<id>/index.ts` qui exporte un `ThemeModule` (voir `src/themes/types.ts`) : `decor`, `demoActor`, `transform`, `reward`.
-2. Pour un personnage qui suit les traits, réutiliser `Convoy` et `Portals` (`src/themes/common/`). Les thèmes existants (par exemple `voiture` ou `bateau`) servent de modèles.
+2. Pour un personnage qui suit les traits, réutiliser `Convoy` et `Portals` (`src/themes/common/`) pour les scènes vues du dessus, ou `Runner` et les briques de `src/themes/side/kit.ts` pour les scènes vues de face. Les thèmes existants (par exemple `voiture`, `bateau` ou `mer`) servent de modèles.
 3. Ajouter l'identifiant dans `ThemeId` (`types.ts`) et l'enregistrer dans `src/themes/index.ts`.
 
 ## Licences

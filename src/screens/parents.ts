@@ -16,7 +16,7 @@ export function parentsScreen(root: HTMLElement) {
   const demoRows = COLLECTION_ORDER.map((id) => {
     const col = COLLECTIONS[id];
     const items = col.items.length
-      ? col.items.map((g) => `<button class="demo-letter" data-id="${g.id}" aria-label="${g.char}">${glyphIcon(g.id, '#3d3a5c', 12)}<span>${g.word.word}</span></button>`).join('')
+      ? col.items.map((g) => `<button class="demo-letter" data-id="${g.id}" aria-label="${g.char}">${glyphIcon(g.id, '#3d3a5c', 12)}<span>${g.set === 'shape' ? g.word.text.replace(/^(des|un|une) /, '') : g.word.word}</span></button>`).join('')
       : '<span class="hint">bientôt</span>';
     return `<h3 class="demo-col">${col.label}</h3><div class="demo-row">${items}</div>`;
   }).join('');
@@ -45,7 +45,7 @@ export function parentsScreen(root: HTMLElement) {
       </section>
       <section>
         <h2>Sons des lettres</h2>
-        <p class="hint">Les sons des lettres (« mmm », « sss »…) sont enregistrés avec votre voix, lettre par lettre. Une lettre sans enregistrement reste silencieuse, et le mot est dit par la voix de l’appareil.</p>
+        <p class="hint">Les sons des lettres (« mmm », « sss »…), les nombres pour compter et les noms des formes s’enregistrent avec votre voix. Une lettre sans enregistrement reste silencieuse ; les mots et les nombres non enregistrés sont dits par la voix de l’appareil.</p>
         <p class="hint rec-summary"></p>
         <button class="close rec-open" style="margin-top:4px">Enregistrer les sons</button>
       </section>

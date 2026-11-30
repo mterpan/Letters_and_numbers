@@ -4,14 +4,12 @@
  * (silence cut, same loudness), played back, and saved on the device right away; it can be
  * redone or deleted. Export / import move the recordings to another device.
  */
-import { LETTERS as GLYPHS } from '../letters';
-import type { GlyphDef } from '../items';
-
-const glyphById = (id: string) => GLYPHS.find((g) => g.id === id);
+import type { TraceItem } from '../items';
+import { COLLECTIONS, COLLECTION_ORDER, collectionOf, itemById, type CollectionId } from '../collections';
 import { go } from '../router';
 import { glyphIcon } from './tiles';
 import { micReleased } from '../audio';
-import { promptsFor, type Prompt } from '../recording/prompts';
+import { promptsForItem, mainKind, type Prompt } from '../recording/prompts';
 import { recordingSupported, startTake, STORE_RATE, type Take } from '../recording/recorder';
 import { clearAll, clipKey, deleteClip, exportAll, importAll, listKeys, putClip } from '../recording/store';
 import { playClip, playSamples } from '../recording/play';
@@ -23,7 +21,9 @@ export function recordScreen(root: HTMLElement, startId?: string) {
   screen.className = 'screen parents-screen record-screen';
   // no click sound on these buttons: it would end up in the recording
   screen.dataset.silent = '';
-  let glyph: GlyphDef = glyphById(startId ?? '') ?? GLYPHS[0];
+  let col: CollectionId = startId && itemById(startId) ? collectionOf(startId).id : 'lettres';
+  const items = () => COLLECTIONS[col].items;
+  let glyph: TraceItem = itemById(startId ?? '') ?? items()[0];
   let keys = new Set<string>();
   let take: Take | null = null;
   let alive = true;
@@ -32,6 +32,7 @@ export function recordScreen(root: HTMLElement, startId?: string) {
   screen.innerHTML = `
     <div class="parents-card">
       <h1>Enregistrer les sons</h1>
+      <div class="rec-tabs">${COLLECTION_ORDER.map((id) => `<button class="rec-tab" data-col="${id}">${COLLECTIONS[id].label}</button>`).join('')}</div>
       <p class="hint">Dans une pièce calme, le téléphone à une vingtaine de centimètres de la bouche. Touchez « Enregistrer », attendez « Parlez », dites le son, puis touchez « Arrêter ». Les silences sont coupés et le volume est ajusté automatiquement.</p>
       <p class="hint rec-count"></p>
       <div class="rec-strip"></div>
@@ -65,14 +66,20 @@ export function recordScreen(root: HTMLElement, startId?: string) {
 
   if (!recordingSupported()) screen.querySelector<HTMLElement>('.rec-unsupported')!.hidden = false;
 
-  strip.innerHTML = GLYPHS.map((g) => `<button class="rec-letter" data-id="${g.id}" aria-label="${g.char}">${glyphIcon(g.id, '#3d3a5c', 12)}<i></i></button>`).join('');
+  const fillStrip = () => {
+    strip.innerHTML = items().map((g) => `<button class="rec-letter" data-id="${g.id}" aria-label="${g.char}">${glyphIcon(g.id, '#3d3a5c', 12)}<i></i></button>`).join('');
+    screen.querySelectorAll<HTMLElement>('.rec-tab').forEach((t) => t.classList.toggle('on', t.dataset.col === col));
+  };
+  fillStrip();
 
   const refreshStrip = () => {
-    const n = GLYPHS.filter((g) => keys.has(clipKey(g.id, 'son'))).length;
-    count.textContent = `${n} son${n > 1 ? 's' : ''} enregistré${n > 1 ? 's' : ''} sur ${GLYPHS.length}.`;
+    const list = items();
+    const n = list.filter((g) => keys.has(clipKey(g.id, mainKind(g)))).length;
+    const what = col === 'lettres' ? 'son' : col === 'chiffres' ? 'nombre' : 'nom';
+    count.textContent = `${n} ${what}${n > 1 ? 's' : ''} enregistré${n > 1 ? 's' : ''} sur ${list.length}.`;
     strip.querySelectorAll<HTMLElement>('.rec-letter').forEach((b) => {
       b.classList.toggle('current', b.dataset.id === glyph.id);
-      b.classList.toggle('has', keys.has(clipKey(b.dataset.id!, 'son')));
+      b.classList.toggle('has', keys.has(clipKey(b.dataset.id!, mainKind(itemById(b.dataset.id!)!))));
     });
   };
 
@@ -93,9 +100,10 @@ export function recordScreen(root: HTMLElement, startId?: string) {
   };
 
   const render = () => {
-    const prompts = promptsFor(glyph);
+    const prompts = promptsForItem(glyph);
+    const title = col === 'lettres' ? `<b>${glyph.char}</b> comme <b>${esc(glyph.word.word)}</b>` : `<b>${esc(glyph.word.text)}</b>`;
     panel.innerHTML = `
-      <div class="rec-title"><div class="rec-glyph">${glyphIcon(glyph.id, '#3d3a5c', 13)}</div><div><b>${glyph.char}</b> comme <b>${esc(glyph.word.word)}</b></div></div>
+      <div class="rec-title"><div class="rec-glyph">${glyphIcon(glyph.id, '#3d3a5c', 13)}</div><div>${title}</div></div>
       ${prompts.map(cardHtml).join('')}`;
     prompts.forEach((p) => wire(p, panel.querySelector<HTMLElement>(`.rec-card[data-kind="${p.kind}"]`)!));
     refreshStrip();
@@ -187,7 +195,7 @@ export function recordScreen(root: HTMLElement, startId?: string) {
     };
   }
 
-  const select = (g: GlyphDef) => {
+  const select = (g: TraceItem) => {
     if (take) return;
     glyph = g;
     render();
@@ -197,9 +205,22 @@ export function recordScreen(root: HTMLElement, startId?: string) {
   };
   strip.addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLElement>('.rec-letter');
-    if (b) select(glyphById(b.dataset.id!)!);
+    if (b) select(itemById(b.dataset.id!)!);
   });
-  const step = (d: number) => select(GLYPHS[(GLYPHS.indexOf(glyph) + d + GLYPHS.length) % GLYPHS.length]);
+  const step = (d: number) => {
+    const list = items();
+    select(list[(list.indexOf(glyph) + d + list.length) % list.length]);
+  };
+  const firstMissing = () => items().find((g) => !keys.has(clipKey(g.id, mainKind(g)))) ?? items()[0];
+  screen.querySelectorAll<HTMLButtonElement>('.rec-tab').forEach(
+    (t) =>
+      (t.onclick = () => {
+        if (take || t.dataset.col === col) return;
+        col = t.dataset.col as CollectionId;
+        fillStrip();
+        select(firstMissing());
+      }),
+  );
   screen.querySelector<HTMLButtonElement>('.rec-prev')!.onclick = () => step(-1);
   screen.querySelector<HTMLButtonElement>('.rec-next')!.onclick = () => step(1);
   screen.querySelector<HTMLButtonElement>('.rec-back')!.onclick = () => {
@@ -265,7 +286,7 @@ export function recordScreen(root: HTMLElement, startId?: string) {
     keys = k;
     if (!alive) return;
     // start on the first letter without a sound, unless a letter was asked for
-    if (!startId) glyph = GLYPHS.find((g) => !keys.has(clipKey(g.id, 'son'))) ?? GLYPHS[0];
+    if (!startId) glyph = firstMissing();
     select(glyph);
   });
 
