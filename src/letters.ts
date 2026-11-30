@@ -71,6 +71,30 @@ export const GLYPHS: GlyphDef[] = [
     word: { text: 'un camion', word: 'camion', picture: 'camion' },
   },
   {
+    id: 'D',
+    char: 'D',
+    set: 'upper',
+    theme: 'dinosaure',
+    strokes: [
+      { d: 'M24 8 L24 92' }, // barre verticale, de haut en bas
+      { d: 'M24 8 L42 8 C72 8 84 28 84 50 C84 72 72 92 42 92 L24 92' }, // le ventre, du haut vers le bas
+    ],
+    word: { text: 'un dinosaure', word: 'dinosaure', picture: 'dinosaure' },
+  },
+  {
+    id: 'E',
+    char: 'E',
+    set: 'upper',
+    theme: 'escargot',
+    strokes: [
+      { d: 'M28 8 L28 92' }, // barre verticale, de haut en bas
+      { d: 'M28 8 L76 8' }, // barre du haut, de gauche à droite
+      { d: 'M28 50 L68 50' }, // barre du milieu
+      { d: 'M28 92 L76 92' }, // barre du bas
+    ],
+    word: { text: 'un escargot', word: 'escargot', picture: 'escargot' },
+  },
+  {
     id: 'F',
     char: 'F',
     set: 'upper',
@@ -83,6 +107,17 @@ export const GLYPHS: GlyphDef[] = [
     word: { text: 'une fusée', word: 'fusée', picture: 'fusee' },
   },
   {
+    id: 'G',
+    char: 'G',
+    set: 'upper',
+    theme: 'grenouille',
+    strokes: [
+      // d'un seul geste : comme un C, puis je remonte et je rentre vers le milieu
+      { d: 'M80 24 C72 12 62 8 50 8 C27 8 13 28 13 50 C13 72 27 92 50 92 C68 92 82 82 82 66 L82 56 L58 56' },
+    ],
+    word: { text: 'une grenouille', word: 'grenouille', picture: 'grenouille' },
+  },
+  {
     id: 'H',
     char: 'H',
     set: 'upper',
@@ -93,6 +128,16 @@ export const GLYPHS: GlyphDef[] = [
       { d: 'M22 50 L78 50' }, // barre du milieu, de gauche à droite
     ],
     word: { text: 'un hélicoptère', word: 'hélicoptère', picture: 'helicoptere' },
+  },
+  {
+    id: 'I',
+    char: 'I',
+    set: 'upper',
+    theme: 'igloo',
+    strokes: [
+      { d: 'M50 8 L50 92' }, // un trait, de haut en bas
+    ],
+    word: { text: 'un igloo', word: 'igloo', picture: 'igloo' },
   },
   {
     id: 'P',

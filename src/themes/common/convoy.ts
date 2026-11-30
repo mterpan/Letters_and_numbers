@@ -215,6 +215,14 @@ export class Convoy {
     return (x - seg.s0) / (seg.s1 - seg.s0);
   }
 
+  /** Arc length of vehicle i along its current stroke (and that stroke's length), or null between strokes. */
+  strokeLocal(i: number): { s: number; len: number } | null {
+    const x = wrap(this.odo - this.cars[i].offset, this.L);
+    const seg = this.loop.segments[segmentIndexAt(this.loop, x)];
+    if (seg.kind !== 'stroke') return null;
+    return { s: x - seg.s0, len: seg.s1 - seg.s0 };
+  }
+
   /** Index of the loop segment under the lead vehicle. */
   get leadSegment() {
     return segmentIndexAt(this.loop, this.odo - this.cars[0].offset);

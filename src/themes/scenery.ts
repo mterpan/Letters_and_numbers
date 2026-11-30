@@ -11,6 +11,7 @@ import { s, place } from '../fx/svg';
 import type { ThemeCtx } from './types';
 import { meadow, scatter, tree, bush, rock, flowersBed, clouds, birds, blobPath, density, clearOfLetter, AREA, type Placed } from './decor';
 import { dist } from '../engine/geometry';
+import { sfx } from '../audio';
 
 // ---------------------------------------------------------------------------------------------
 // helpers
@@ -648,4 +649,305 @@ export function mountainScenery(ctx: ThemeCtx) {
   for (const p of scatter(ctx, per(V, 0.25), 1.4, 2.6, 9, taken, V)) rock(ctx, p.x, p.y, p.r);
   clouds(ctx, Math.max(4, density(0.05)));
   birds(ctx);
+}
+
+// ---------------------------------------------------------------------------------------------
+// PREHISTORIC (Dinosaure)
+// ---------------------------------------------------------------------------------------------
+
+/** Top-view palm / fern: fronds radiating from the centre. */
+export function palm(ctx: ThemeCtx, x: number, y: number, r: number, col = P.leaf) {
+  ctx.stage.layers.ground.appendChild(s('ellipse', { cx: x + r * 0.35, cy: y + r * 0.45, rx: r, ry: r * 0.9, fill: P.shadow }));
+  const g = s('g', { transform: `translate(${x} ${y})` });
+  const sway = s('g', { class: 'sway', style: `animation-delay:${(-ctx.rand() * 4).toFixed(2)}s` });
+  const n = 7;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * 360 + ctx.rand.range(-10, 10);
+    const f = s('g', { transform: `rotate(${a})` });
+    f.appendChild(s('path', { d: `M0 0 Q${r * 0.5} ${-r * 0.32} ${r} 0 Q${r * 0.5} ${r * 0.32} 0 0 Z`, fill: col }));
+    f.appendChild(s('path', { d: `M0 0 L${r * 0.95} 0`, stroke: P.leafDark, 'stroke-width': 0.35 }));
+    sway.appendChild(f);
+  }
+  sway.appendChild(s('circle', { r: r * 0.16, fill: P.trunk }));
+  g.appendChild(sway);
+  ctx.stage.layers.overhead.appendChild(g);
+}
+
+export function prehistoricScenery(ctx: ThemeCtx): { volcano?: { x: number; y: number; erupt: () => void } } {
+  meadow(ctx, '#a6cf7c', '#bcdc93', '#86b866');
+  const g = ctx.stage.layers.ground;
+  const taken: Placed[] = [];
+  const V = view(ctx, 8);
+  // dry earth patches
+  for (let i = 0; i < per(V, 0.1); i++) g.appendChild(s('ellipse', { cx: ctx.rand.range(V.x0, V.x1), cy: ctx.rand.range(V.y0, V.y1), rx: ctx.rand.range(8, 18), ry: ctx.rand.range(5, 12), fill: P.earth, opacity: 0.7 }));
+  // a lake
+  for (const l of scatter(ctx, 1, 9, 13, 10, taken, V)) {
+    g.appendChild(s('path', { d: blobPath(ctx, l.r * 1.1, 9), transform: `translate(${l.x} ${l.y})`, fill: P.earthDark }));
+    g.appendChild(s('path', { d: blobPath(ctx, l.r, 9), transform: `translate(${l.x} ${l.y})`, fill: P.water }));
+    g.appendChild(s('ellipse', { cx: l.x, cy: l.y, rx: l.r * 0.3, ry: 0.5, fill: P.white, class: 'shimmer' }));
+  }
+  // volcano with a glowing crater and smoke
+  let volcano: { x: number; y: number; erupt: () => void } | undefined;
+  for (const v of scatter(ctx, 1, 12, 12, 10, taken, V)) {
+    const o = ctx.stage.layers.overhead;
+    const at = `translate(${v.x} ${v.y})`;
+    o.appendChild(s('path', { d: blobPath(ctx, 12.5, 9), transform: `${at} translate(3 3.5)`, fill: P.shadow }));
+    o.appendChild(s('path', { d: blobPath(ctx, 12, 9), transform: at, fill: '#8a6f5c' }));
+    o.appendChild(s('path', { d: blobPath(ctx, 8.5, 8), transform: `${at} translate(-1 -1)`, fill: '#a3836b' }));
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * Math.PI * 2 + 0.3;
+      o.appendChild(s('path', { d: `M${v.x + Math.cos(a) * 3.5} ${v.y + Math.sin(a) * 3.5} L${v.x + Math.cos(a) * 10} ${v.y + Math.sin(a) * 10}`, stroke: '#7a604f', 'stroke-width': 0.7 }));
+    }
+    o.appendChild(s('circle', { cx: v.x, cy: v.y, r: 3.6, fill: '#5e4a3f' }));
+    o.appendChild(s('circle', { cx: v.x, cy: v.y, r: 2.4, fill: P.lava, class: 'shimmer-soft' }));
+    o.appendChild(s('circle', { cx: v.x, cy: v.y, r: 1.2, fill: P.yellow }));
+    ctx.scope.add((dt) => {
+      if (Math.random() < dt * 3) ctx.stage.particles.emit({ x: v.x, y: v.y, vx: 3 + Math.random() * 2, vy: -2, drag: 1, size: 1.4, sizeEnd: 5, maxLife: 2.6, color: '#bdb3c4', alpha: 0.55, shape: 'puff', front: true });
+    });
+    const erupt = () => {
+      sfx.rumble();
+      ctx.stage.particles.burst(30, () => {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 15 + Math.random() * 25;
+        return { x: v.x, y: v.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 10, gravity: 30, drag: 1, size: 0.8 + Math.random(), sizeEnd: 0.3, maxLife: 1.2, color: Math.random() < 0.5 ? P.lava : P.yellow, shape: 'circle' };
+      });
+    };
+    ctx.stage.tappables.push({ x: v.x, y: v.y, r: 10, tap: erupt });
+    volcano = { x: v.x, y: v.y, erupt };
+  }
+  // a nest of eggs
+  for (const n of scatter(ctx, 1, 3.5, 3.5, 9, taken, V)) {
+    g.appendChild(s('circle', { cx: n.x, cy: n.y, r: 3.5, fill: P.wood }));
+    g.appendChild(s('circle', { cx: n.x, cy: n.y, r: 2.6, fill: P.woodDark }));
+    for (const [dx, dy, c] of [
+      [-0.9, -0.5, P.cream],
+      [0.9, -0.3, '#d6f0c8'],
+      [0, 0.9, P.cream],
+    ] as const) {
+      g.appendChild(s('ellipse', { cx: n.x + dx, cy: n.y + dy, rx: 1, ry: 1.25, fill: c }));
+      g.appendChild(s('circle', { cx: n.x + dx + 0.3, cy: n.y + dy - 0.3, r: 0.2, fill: P.leaf }));
+    }
+  }
+  for (const p of scatter(ctx, per(V, 0.3), 4.5, 7.5, 11, taken, V)) palm(ctx, p.x, p.y, p.r, ctx.rand() < 0.5 ? P.leaf : '#5aa864');
+  for (const p of scatter(ctx, density(0.15), 4.5, 7.5, 11, taken)) palm(ctx, p.x, p.y, p.r);
+  for (const p of scatter(ctx, per(V, 0.3), 1.6, 3.2, 9, taken, V)) rock(ctx, p.x, p.y, p.r);
+  for (const p of scatter(ctx, per(V, 0.2), 2, 3, 9, taken, V)) bush(ctx, p.x, p.y, p.r);
+  clouds(ctx, Math.max(3, density(0.03)));
+  birds(ctx);
+  return { volcano };
+}
+
+// ---------------------------------------------------------------------------------------------
+// UNDERGROWTH AFTER THE RAIN (Escargot)
+// ---------------------------------------------------------------------------------------------
+
+export function undergrowthScenery(ctx: ThemeCtx) {
+  meadow(ctx, '#86c470', '#9dd286', '#6aad5c');
+  const g = ctx.stage.layers.ground;
+  const o = ctx.stage.layers.overhead;
+  const taken: Placed[] = [];
+  const V = view(ctx, 8);
+  // big leaves on the ground (lettuce / hosta), with veins
+  for (const p of scatter(ctx, per(V, 0.15), 5, 9, 10, taken, V)) {
+    const rot = ctx.rand.range(0, 360);
+    const lg = s('g', { transform: `translate(${p.x} ${p.y}) rotate(${rot})` });
+    const col = ctx.rand.pick([P.leafLight, P.leaf, '#a6dc7e']);
+    lg.appendChild(s('path', { d: `M${-p.r} 0 Q0 ${-p.r * 0.9} ${p.r} 0 Q0 ${p.r * 0.9} ${-p.r} 0 Z`, fill: P.shadow, transform: 'translate(0.6 0.8)' }));
+    lg.appendChild(s('path', { d: `M${-p.r} 0 Q0 ${-p.r * 0.9} ${p.r} 0 Q0 ${p.r * 0.9} ${-p.r} 0 Z`, fill: col }));
+    lg.appendChild(s('path', { d: `M${-p.r} 0 L${p.r * 0.95} 0`, stroke: P.leafDark, 'stroke-width': 0.4, opacity: 0.6 }));
+    for (let k = -2; k <= 2; k++) lg.appendChild(s('path', { d: `M${k * p.r * 0.3} 0 l${p.r * 0.2} ${-p.r * 0.35} M${k * p.r * 0.3} 0 l${p.r * 0.2} ${p.r * 0.35}`, stroke: P.leafDark, 'stroke-width': 0.3, opacity: 0.5 }));
+    // dew drop
+    lg.appendChild(s('circle', { cx: p.r * 0.2, cy: -p.r * 0.2, r: 0.6, fill: P.waterLight, opacity: 0.9 }));
+    lg.appendChild(s('circle', { cx: p.r * 0.1, cy: -p.r * 0.28, r: 0.2, fill: P.white }));
+    g.appendChild(lg);
+  }
+  // mushrooms (red caps with white dots)
+  for (const p of scatter(ctx, per(V, 0.25), 1.6, 3, 9, taken, V)) {
+    o.appendChild(s('circle', { cx: p.x + 0.6, cy: p.y + 0.8, r: p.r, fill: P.shadow }));
+    const cap = s('g', { transform: `translate(${p.x} ${p.y})` });
+    cap.appendChild(s('circle', { r: p.r, fill: ctx.rand() < 0.7 ? P.red : P.orange }));
+    for (let k = 0; k < 4; k++) {
+      const a = ctx.rand() * 6.28;
+      cap.appendChild(s('circle', { cx: Math.cos(a) * p.r * 0.55, cy: Math.sin(a) * p.r * 0.55, r: p.r * 0.17, fill: P.white }));
+    }
+    o.appendChild(cap);
+    ctx.stage.tappables.push({ x: p.x, y: p.y, r: p.r + 1, tap: () => { sfx.boing(); cap.animate([{ transform: `translate(${p.x}px,${p.y}px) scale(1)` }, { transform: `translate(${p.x}px,${p.y}px) scale(1.35)` }, { transform: `translate(${p.x}px,${p.y}px) scale(1)` }], { duration: 400 }); } });
+  }
+  // strawberries
+  for (const p of scatter(ctx, per(V, 0.12), 1.2, 1.2, 9, taken, V)) {
+    g.appendChild(s('path', { d: `M${p.x} ${p.y - 1.4} Q${p.x + 1.4} ${p.y - 0.6} ${p.x} ${p.y + 1.6} Q${p.x - 1.4} ${p.y - 0.6} ${p.x} ${p.y - 1.4} Z`, fill: P.red }));
+    g.appendChild(s('path', { d: `M${p.x - 0.8} ${p.y - 1.4} L${p.x} ${p.y - 1} L${p.x + 0.8} ${p.y - 1.4}`, stroke: P.leafDark, 'stroke-width': 0.4, fill: 'none' }));
+  }
+  // puddles reflecting the sky
+  for (const p of scatter(ctx, per(V, 0.08), 3, 5, 9, taken, V)) {
+    g.appendChild(s('path', { d: blobPath(ctx, p.r, 7), transform: `translate(${p.x} ${p.y})`, fill: P.waterLight, opacity: 0.85 }));
+    g.appendChild(s('ellipse', { cx: p.x - p.r * 0.2, cy: p.y - p.r * 0.2, rx: p.r * 0.4, ry: 0.35, fill: P.white, class: 'shimmer' }));
+  }
+  for (const p of scatter(ctx, per(V, 0.3), 1.2, 2.4, 9, taken, V)) rock(ctx, p.x, p.y, p.r);
+  for (const p of scatter(ctx, per(V, 0.15), 4, 6.5, 12, taken, V)) tree(ctx, p.x, p.y, p.r);
+  flowersBed(ctx, density(0.6), taken);
+  clouds(ctx, Math.max(3, density(0.04)));
+}
+
+// ---------------------------------------------------------------------------------------------
+// POND (Grenouille)
+// ---------------------------------------------------------------------------------------------
+
+export function pondScenery(ctx: ThemeCtx) {
+  meadow(ctx, '#5fbde6', '#7fcdf0', '#45a8d8', { tufts: false });
+  const g = ctx.stage.layers.ground;
+  const taken: Placed[] = [];
+  const V = view(ctx, 8);
+  // grassy banks and islands
+  for (const p of scatter(ctx, per(V, 0.05), 10, 18, 11, taken, V)) {
+    g.appendChild(s('path', { d: blobPath(ctx, p.r * 1.08, 9), transform: `translate(${p.x} ${p.y})`, fill: P.sand }));
+    g.appendChild(s('path', { d: blobPath(ctx, p.r, 9), transform: `translate(${p.x} ${p.y})`, fill: P.grass }));
+    for (let k = 0; k < 5; k++) {
+      const a = ctx.rand() * 6.28;
+      const rx = p.x + Math.cos(a) * p.r * 0.95;
+      const ry = p.y + Math.sin(a) * p.r * 0.85;
+      g.appendChild(s('g', { transform: `translate(${rx} ${ry})`, class: 'sway' }, [s('path', { d: 'M-0.6 0 l-0.3 -2.4 M0 0 l0 -2.8 M0.6 0 l0.3 -2.4', stroke: P.leafDark, 'stroke-width': 0.4, 'stroke-linecap': 'round' }), s('ellipse', { cy: -2.7, rx: 0.35, ry: 0.8, fill: P.trunk })]));
+    }
+    if (p.r > 13) tree(ctx, p.x, p.y, p.r * 0.45);
+  }
+  // ripples drifting on the water
+  for (let i = 0; i < per(V, 0.5); i++) {
+    const x = ctx.rand.range(V.x0, V.x1);
+    const y = ctx.rand.range(V.y0, V.y1);
+    g.appendChild(s('path', { d: `M${x - 2} ${y} q1 -0.6 2 0 t2 0`, fill: 'none', stroke: P.waterLight, 'stroke-width': 0.4, 'stroke-linecap': 'round', class: 'shimmer', style: `animation-delay:${(-ctx.rand() * 2.6).toFixed(2)}s` }));
+  }
+  // floating lily pads and water lilies
+  for (const p of scatter(ctx, per(V, 0.35), 1.6, 3, 8, taken, V)) {
+    const rot = ctx.rand.range(0, 360);
+    g.appendChild(s('path', { d: `M0 0 m${p.r} 0 a${p.r} ${p.r} 0 1 1 ${-p.r * 0.3} ${-p.r * 0.75} z`, transform: `translate(${p.x} ${p.y}) rotate(${rot})`, fill: ctx.rand() < 0.5 ? P.leaf : P.leafLight }));
+    if (ctx.rand() < 0.25) g.appendChild(s('circle', { cx: p.x, cy: p.y, r: p.r * 0.35, fill: P.pink }));
+  }
+  // a floating log
+  for (const l of placeRects(ctx, 1, 14, 14, 3, 3, 9, taken, [0, 30, 60, 120])) {
+    const lg = block(g, l.x, l.y, l.w, l.d, l.rot, P.trunk, 1, 1.5);
+    lg.appendChild(s('ellipse', { cx: l.w / 2 - 0.3, rx: 0.8, ry: 1.4, fill: '#c08a62' }));
+    lg.appendChild(s('rect', { x: -l.w / 2 + 1, y: -0.5, width: l.w - 3, height: 0.4, fill: P.woodDark, opacity: 0.5 }));
+  }
+  // dragonflies darting around
+  for (let i = 0; i < 2; i++) dragonfly(ctx, V);
+  clouds(ctx, Math.max(3, density(0.03)), 0.8);
+}
+
+function dragonfly(ctx: ThemeCtx, V: Area) {
+  const d = s('g');
+  for (const [x, w] of [
+    [0.6, 2.4],
+    [-0.4, 2],
+  ])
+    for (const side of [-1, 1]) d.appendChild(s('ellipse', { cx: x, cy: side * w * 0.6, rx: 0.6, ry: w * 0.6, fill: P.white, opacity: 0.7, class: 'buzz' }));
+  d.appendChild(s('rect', { x: -3, y: -0.25, width: 4.4, height: 0.5, rx: 0.25, fill: P.teal }));
+  d.appendChild(s('circle', { cx: 1.6, r: 0.6, fill: P.blueDark }));
+  ctx.stage.layers.sky.appendChild(d);
+  let x = ctx.rand.range(V.x0, V.x1);
+  let y = ctx.rand.range(V.y0, V.y1);
+  let tx = x;
+  let ty = y;
+  let pause = 0;
+  ctx.scope.add((dt) => {
+    if (pause > 0) {
+      pause -= dt;
+      return;
+    }
+    const dd = Math.hypot(tx - x, ty - y);
+    if (dd < 1) {
+      tx = ctx.rand.range(V.x0 + 10, V.x1 - 10);
+      ty = ctx.rand.range(V.y0 + 10, V.y1 - 10);
+      pause = ctx.rand.range(0.4, 1.4);
+      return;
+    }
+    const sp = Math.min(dd, dt * 40);
+    x += ((tx - x) / dd) * sp;
+    y += ((ty - y) / dd) * sp;
+    place(d, x, y, (Math.atan2(ty - y, tx - x) * 180) / Math.PI);
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// ICE FLOE (Igloo)
+// ---------------------------------------------------------------------------------------------
+
+export function iceScenery(ctx: ThemeCtx): { penguins: Array<{ x: number; y: number; el: SVGGElement }> } {
+  meadow(ctx, P.ice, P.snow, P.iceDark, { tufts: false });
+  const g = ctx.stage.layers.ground;
+  const o = ctx.stage.layers.overhead;
+  const taken: Placed[] = [];
+  const V = view(ctx, 8);
+  // open water channels between the floes
+  for (const p of scatter(ctx, per(V, 0.05), 8, 15, 11, taken, V)) {
+    g.appendChild(s('path', { d: blobPath(ctx, p.r * 1.1, 8), transform: `translate(${p.x} ${p.y})`, fill: P.iceBlue }));
+    g.appendChild(s('path', { d: blobPath(ctx, p.r, 8), transform: `translate(${p.x} ${p.y})`, fill: P.waterDark }));
+    g.appendChild(s('ellipse', { cx: p.x, cy: p.y, rx: p.r * 0.3, ry: 0.5, fill: P.white, class: 'shimmer' }));
+  }
+  // cracks in the ice
+  for (let i = 0; i < per(V, 0.12); i++) {
+    let x = ctx.rand.range(V.x0, V.x1);
+    let y = ctx.rand.range(V.y0, V.y1);
+    let d = `M${x} ${y}`;
+    for (let k = 0; k < 4; k++) {
+      x += ctx.rand.range(-5, 5);
+      y += ctx.rand.range(-5, 5);
+      d += ` L${x} ${y}`;
+    }
+    g.appendChild(s('path', { d, fill: 'none', stroke: P.iceBlue, 'stroke-width': 0.35, opacity: 0.8 }));
+  }
+  // snow drifts
+  for (let i = 0; i < per(V, 0.2); i++) g.appendChild(s('ellipse', { cx: ctx.rand.range(V.x0, V.x1), cy: ctx.rand.range(V.y0, V.y1), rx: ctx.rand.range(4, 10), ry: ctx.rand.range(2, 5), fill: P.white, opacity: 0.85 }));
+  // igloos: dome of snow blocks with an entrance tunnel
+  for (const p of scatter(ctx, Math.max(3, per(V, 0.1)), 5.5, 7.5, 11, taken, V)) {
+    const rot = ctx.rand.range(0, 360);
+    const ig = s('g', { transform: `translate(${p.x} ${p.y}) rotate(${rot})` });
+    ig.appendChild(s('circle', { cx: 1.2, cy: 1.5, r: p.r, fill: P.shadow }));
+    ig.appendChild(s('rect', { x: p.r * 0.6, y: -1.8, width: p.r * 0.7, height: 3.6, rx: 1.6, fill: P.iceDark }));
+    ig.appendChild(s('circle', { r: p.r, fill: P.white }));
+    for (let k = 1; k <= 3; k++) ig.appendChild(s('circle', { r: (p.r * k) / 3.4, fill: 'none', stroke: P.iceDark, 'stroke-width': 0.35 }));
+    for (let k = 0; k < 8; k++) ig.appendChild(s('path', { d: `M${Math.cos((k / 8) * 6.28) * p.r * 0.3} ${Math.sin((k / 8) * 6.28) * p.r * 0.3} L${Math.cos((k / 8) * 6.28 + 0.3) * p.r} ${Math.sin((k / 8) * 6.28 + 0.3) * p.r}`, stroke: P.iceDark, 'stroke-width': 0.3 }));
+    ig.appendChild(s('ellipse', { cx: p.r * 1.3, rx: 0.6, ry: 1.2, fill: P.ink, opacity: 0.6 }));
+    ig.appendChild(s('circle', { cx: -p.r * 0.3, cy: -p.r * 0.3, r: p.r * 0.3, fill: P.white, opacity: 0.8 }));
+    o.appendChild(ig);
+  }
+  // penguins standing around (they wobble), seals resting
+  const penguins: Array<{ x: number; y: number; el: SVGGElement }> = [];
+  for (const p of scatter(ctx, Math.max(4, per(V, 0.35)), 2.8, 2.8, 9, taken, V)) {
+    const el = standingPenguin();
+    const wrap = s('g', { transform: `translate(${p.x} ${p.y}) rotate(${ctx.rand.range(0, 360)}) scale(1.7)` });
+    const wob = s('g', { class: 'sway', style: `animation-duration:${(0.9 + ctx.rand() * 0.6).toFixed(2)}s;animation-delay:${(-ctx.rand()).toFixed(2)}s` });
+    wob.appendChild(el);
+    wrap.appendChild(wob);
+    o.appendChild(wrap);
+    penguins.push({ x: p.x, y: p.y, el: wob });
+  }
+  for (const p of scatter(ctx, Math.max(2, per(V, 0.08)), 4, 4, 9, taken, V)) {
+    const sg = s('g', { transform: `translate(${p.x} ${p.y}) rotate(${ctx.rand.range(0, 360)}) scale(1.3)` });
+    sg.appendChild(s('ellipse', { cx: 0.5, cy: 0.6, rx: 3.6, ry: 1.7, fill: P.shadow }));
+    sg.appendChild(s('ellipse', { rx: 3.6, ry: 1.6, fill: '#9aa4b8' }));
+    sg.appendChild(s('circle', { cx: 3, r: 1.3, fill: '#9aa4b8' }));
+    sg.appendChild(s('path', { d: 'M-3.4 0 L-4.8 -1 L-4.8 1 Z', fill: '#838da3' }));
+    sg.appendChild(s('circle', { cx: 3.6, cy: -0.5, r: 0.25, fill: P.ink }));
+    sg.appendChild(s('circle', { cx: 3.6, cy: 0.5, r: 0.25, fill: P.ink }));
+    g.appendChild(sg);
+  }
+  // gentle snowfall
+  ctx.scope.add((dt) => {
+    if (Math.random() > dt * 8) return;
+    const vb = ctx.stage.vb;
+    ctx.stage.particles.emit({ x: vb.x + Math.random() * vb.w, y: vb.y - 2, vx: (Math.random() - 0.5) * 3, vy: 6 + Math.random() * 4, wobble: 4, maxLife: (vb.h + 10) / 8, size: 0.4 + Math.random() * 0.4, sizeEnd: 0.4, color: P.white, alpha: 0.9, shape: 'circle' });
+  });
+  clouds(ctx, Math.max(3, density(0.03)), 0.7);
+  return { penguins };
+}
+
+export function standingPenguin(): SVGGElement {
+  const g = s('g');
+  g.appendChild(s('ellipse', { cx: 0.4, cy: 0.5, rx: 1.8, ry: 1.5, fill: P.shadow }));
+  g.appendChild(s('ellipse', { rx: 1.7, ry: 1.4, fill: P.ink }));
+  g.appendChild(s('ellipse', { cx: 0.5, rx: 1.1, ry: 1, fill: P.white }));
+  g.appendChild(s('path', { d: 'M1.4 -0.3 L2.3 0 L1.4 0.3 Z', fill: P.orange }));
+  g.appendChild(s('circle', { cx: 0.9, cy: -0.45, r: 0.2, fill: P.ink }));
+  g.appendChild(s('circle', { cx: 0.9, cy: 0.45, r: 0.2, fill: P.ink }));
+  return g;
 }

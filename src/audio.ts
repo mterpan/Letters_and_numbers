@@ -218,6 +218,27 @@ export const sfx = {
   twinkle(step: number) {
     tone(NOTE(79 + (step % 12)), 0, 0.18, { type: 'sine', vol: 0.06 });
   },
+  /** friendly dinosaur roar */
+  roar() {
+    tone(180, 0, 0.7, { type: 'sawtooth', slideTo: 90, vol: 0.09, attack: 0.05, vibrato: 12 });
+    noise(0, 0.6, { freq: 500, q: 1, vol: 0.12, sweepTo: 200, attack: 0.05 });
+  },
+  /** heavy footstep */
+  stomp() {
+    tone(70, 0, 0.18, { type: 'sine', slideTo: 40, vol: 0.25 });
+    noise(0, 0.12, { freq: 200, q: 0.7, vol: 0.08, type: 'lowpass' });
+  },
+  croak() {
+    tone(160, 0, 0.12, { type: 'square', slideTo: 120, vol: 0.06 });
+    tone(150, 0.16, 0.16, { type: 'square', slideTo: 100, vol: 0.06 });
+  },
+  squeak(pitch = 1) {
+    tone(1100 * pitch, 0, 0.12, { type: 'sine', slideTo: 1500 * pitch, vol: 0.08 });
+  },
+  /** soft wet sound (snail, slime) */
+  squish() {
+    noise(0, 0.15, { freq: 700, q: 3, vol: 0.08, sweepTo: 300 });
+  },
   rumble() {
     noise(0, 0.5, { freq: 160, q: 0.7, vol: 0.18, type: 'lowpass' });
   },
