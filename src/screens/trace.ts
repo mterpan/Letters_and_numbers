@@ -4,7 +4,7 @@ import { s, place, deg } from '../fx/svg';
 import { Scope, rng, easeInOutSine, easeOutBack, easeOutCubic } from '../fx/anim';
 import { samplePath, pointAt, angleAt, type SampledPath, type Pt } from '../engine/geometry';
 import { StrokeTracer, defaultTracerOptions } from '../engine/tracer';
-import { buildRoutes } from '../engine/routes';
+import { buildTraceLoop } from '../engine/routes';
 import { getTheme } from '../themes';
 import type { ThemeCtx, RewardRun } from '../themes/types';
 import { starBurst } from '../fx/particles';
@@ -39,7 +39,7 @@ export function traceScreen(root: HTMLElement, glyphId: string, opts: { demo?: b
   const stageWrap = document.createElement('div');
   stageWrap.className = 'stage-wrap';
   screen.appendChild(stageWrap);
-  const stage = new Stage(stageWrap);
+  const stage = new Stage(stageWrap, () => bar.getBoundingClientRect().bottom - screen.getBoundingClientRect().top);
 
   const nextBtn = iconButton('bigNext', 'big-next hidden', 'Suivant');
   screen.appendChild(nextBtn);
@@ -94,7 +94,7 @@ class TraceSession {
       stage,
       glyph,
       strokes: this.strokes,
-      routes: buildRoutes(this.strokes, glyph.routes),
+      loop: buildTraceLoop(this.strokes),
       scope: this.scope,
       rand: rng(hash(glyph.id)),
       demo,

@@ -25,13 +25,6 @@ export interface RewardWord {
   picture: string;
 }
 
-/**
- * Optional route hint for the reward animation: which strokes vehicles travel, in what order.
- * Each route is a list of [strokeIndex, reversed]. When omitted, routes are built automatically by
- * chaining strokes whose ends touch.
- */
-export type RouteHint = Array<Array<[number, boolean]>>;
-
 export interface GlyphDef {
   id: string;
   /** Character shown in menus. */
@@ -40,7 +33,6 @@ export interface GlyphDef {
   strokes: StrokeDef[];
   theme: ThemeId;
   word: RewardWord;
-  routes?: RouteHint;
 }
 
 export const GLYPHS: GlyphDef[] = [

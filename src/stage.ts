@@ -37,7 +37,11 @@ export class Stage {
   private ro: ResizeObserver;
   private resizeCbs: Array<() => void> = [];
 
-  constructor(parent: HTMLElement, private letterFill = 0.74) {
+  /**
+   * @param topInset returns the height (CSS px) covered by the top bar, so the letter is centred in
+   *                 the free area below it and can be as large as possible.
+   */
+  constructor(parent: HTMLElement, private topInset: () => number = () => 0) {
     this.el = document.createElement('div');
     this.el.className = 'stage';
     this.low = s('svg', { class: 'stage-svg' });
@@ -75,12 +79,15 @@ export class Stage {
     const r = this.el.getBoundingClientRect();
     const W = Math.max(1, r.width);
     const H = Math.max(1, r.height);
-    // the 100-unit glyph box takes `letterFill` of the smaller side
-    this.u = 100 / (Math.min(W, H) * this.letterFill);
+    // the 100-unit glyph box fills most of the free area under the top bar
+    // (the ghost stroke is ~15 units wide, so ~8 % margin keeps it fully on screen)
+    const top = Math.min(this.topInset(), H * 0.3);
+    const free = H - top;
+    const size = Math.min(W * 0.84, free * 0.84);
+    this.u = 100 / size;
     const w = W * this.u;
     const h = H * this.u;
-    // slightly lower than centre leaves room for the top bar's visual weight
-    this.vb = { x: 50 - w / 2, y: 50 - h / 2 - 2, w, h };
+    this.vb = { x: 50 - w / 2, y: 50 - (top + free / 2) * this.u, w, h };
     const vbs = `${this.vb.x} ${this.vb.y} ${w} ${h}`;
     this.low.setAttribute('viewBox', vbs);
     this.high.setAttribute('viewBox', vbs);

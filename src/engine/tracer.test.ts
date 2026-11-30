@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { samplePath, pointAt, concatPaths } from './geometry';
 import { StrokeTracer, defaultTracerOptions } from './tracer';
-import { buildRoutes } from './routes';
+import { buildTraceLoop, altitudeAt } from './routes';
 import { GLYPHS } from '../letters';
 
 const line = () => samplePath('M10 50 L90 50');
@@ -118,25 +118,38 @@ describe('StrokeTracer', () => {
   });
 });
 
-describe('routes', () => {
-  it('chains A into an inverted-V route plus a separate bar', () => {
-    const a = GLYPHS.find((g) => g.id === 'A')!;
-    const routes = buildRoutes(a.strokes.map((s) => samplePath(s.d)), a.routes);
-    expect(routes.length).toBe(2);
-    expect(routes[0].closed).toBe(false);
-    expect(pointAt(routes[0].path, 0).x).toBeCloseTo(15, 1);
+describe('trace loop (reward path)', () => {
+  const loopOf = (id: string) => buildTraceLoop(GLYPHS.find((g) => g.id === id)!.strokes.map((s) => samplePath(s.d)));
+
+  it('replays A stroke by stroke, in tracing order and direction, with air jumps between', () => {
+    const loop = loopOf('A');
+    expect(loop.segments.map((s) => (s.kind === 'air' ? 'air' : s.stroke))).toEqual([0, 'air', 1, 'air', 2, 'air']);
+    // starts at the start dot of stroke 1 (apex), going down-left
+    expect(pointAt(loop.path, 0)).toEqual({ x: 50, y: 8 });
+    const s1 = loop.segments[0];
+    const end1 = pointAt(loop.path, s1.s1);
+    expect(end1.x).toBeCloseTo(15, 0);
+    expect(end1.y).toBeCloseTo(92, 0);
+    // the bar is run from left to right
+    const bar = loop.segments[4];
+    expect(pointAt(loop.path, bar.s0 + 1).x).toBeLessThan(pointAt(loop.path, bar.s1 - 1).x);
   });
 
-  it('keeps the tracing direction for a lone stroke (C)', () => {
-    const c = GLYPHS.find((g) => g.id === 'C')!;
-    const routes = buildRoutes(c.strokes.map((s) => samplePath(s.d)), c.routes);
-    expect(routes[0].segments[0].reverse).toBe(false);
+  it('is on the ground on strokes and airborne between them', () => {
+    const loop = loopOf('A');
+    const air = loop.segments[1];
+    expect(altitudeAt(loop, (loop.segments[0].s0 + loop.segments[0].s1) / 2)).toBe(0);
+    expect(altitudeAt(loop, (air.s0 + air.s1) / 2)).toBeGreaterThan(0.5);
   });
 
-  it('makes B a single closed loop', () => {
-    const b = GLYPHS.find((g) => g.id === 'B')!;
-    const routes = buildRoutes(b.strokes.map((s) => samplePath(s.d)), b.routes);
-    expect(routes.length).toBe(1);
-    expect(routes[0].closed).toBe(true);
+  it('chains touching strokes on the ground (B bowls)', () => {
+    const loop = loopOf('B');
+    expect(loop.segments.map((s) => (s.kind === 'air' ? 'air' : s.stroke))).toEqual([0, 'air', 1, 2, 'air']);
+  });
+
+  it('jumps from the end of C back to its start', () => {
+    const loop = loopOf('C');
+    expect(loop.segments.map((s) => s.kind)).toEqual(['stroke', 'air']);
+    expect(pointAt(loop.path, 0).x).toBeCloseTo(80, 1);
   });
 });

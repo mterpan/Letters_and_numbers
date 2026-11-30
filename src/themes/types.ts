@@ -1,7 +1,7 @@
 import type { Stage } from '../stage';
 import type { GlyphDef } from '../letters';
 import type { SampledPath, Pt } from '../engine/geometry';
-import type { Route } from '../engine/routes';
+import type { TraceLoop } from '../engine/routes';
 import type { Scope, Rng } from '../fx/anim';
 
 export type ThemeId = 'train' | 'road' | 'river' | 'flowers' | 'space';
@@ -11,7 +11,8 @@ export interface ThemeCtx {
   stage: Stage;
   glyph: GlyphDef;
   strokes: SampledPath[];
-  routes: Route[];
+  /** the strokes in tracing order and direction, joined by air jumps: what reward vehicles follow */
+  loop: TraceLoop;
   /** cancelled when the screen changes; all updaters/tweens must go through it */
   scope: Scope;
   rand: Rng;
