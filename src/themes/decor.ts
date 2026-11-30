@@ -52,7 +52,7 @@ export function scatter(ctx: ThemeCtx, n: number, rMin: number, rMax: number, cl
 }
 
 /** Big ground rectangle + soft patches of lighter/darker grass for depth. */
-export function meadow(ctx: ThemeCtx, base = P.grass, light = P.grassLight, dark = P.grassDark) {
+export function meadow(ctx: ThemeCtx, base = P.grass, light = P.grassLight, dark = P.grassDark, opts: { tufts?: boolean } = {}) {
   setArea(ctx);
   const g = ctx.stage.layers.ground;
   g.appendChild(s('rect', { x: -600, y: -600, width: 1300, height: 1300, fill: base }));
@@ -71,7 +71,7 @@ export function meadow(ctx: ThemeCtx, base = P.grass, light = P.grassLight, dark
     );
   }
   // grass tufts: tiny strokes
-  for (let i = 0; i < density(2.2); i++) {
+  for (let i = 0; i < (opts.tufts === false ? 0 : density(2.2)); i++) {
     const x = ctx.rand.range(AREA.x0, AREA.x1);
     const y = ctx.rand.range(AREA.y0, AREA.y1);
     g.appendChild(
@@ -247,7 +247,7 @@ export function pond(ctx: ThemeCtx, x: number, y: number, r: number) {
   }
 }
 
-function blobPath(ctx: ThemeCtx, r: number, n: number) {
+export function blobPath(ctx: ThemeCtx, r: number, n: number) {
   const pts: Pt[] = [];
   const seed = ctx.rand();
   for (let i = 0; i < n; i++) {

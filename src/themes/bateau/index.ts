@@ -14,7 +14,8 @@ import { easeOutBack } from '../../fx/anim';
 import { sfx } from '../../audio';
 import { starBurst } from '../../fx/particles';
 import type { ThemeCtx, ThemeModule, RewardRun } from '../types';
-import { countrysideDecor, clearOfLetter } from '../decor';
+import { clearOfLetter } from '../decor';
+import { lakeScenery } from '../scenery';
 import { Convoy, type Vehicle } from '../common/convoy';
 import { Portals, portalSparkle } from '../common/portals';
 import { celebrate, prepReveal, sweepStrokes, fadeGhost, fadeInk } from '../common/celebrate';
@@ -78,7 +79,7 @@ export const bateauTheme: ThemeModule = {
   ink: '#ffffff',
 
   decor(ctx) {
-    countrysideDecor(ctx, { pond: false });
+    lakeScenery(ctx);
   },
 
   demoActor() {

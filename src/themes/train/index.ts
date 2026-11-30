@@ -20,7 +20,8 @@ import type { LoopSegment } from '../../engine/routes';
 import { Convoy } from '../common/convoy';
 import { Portals, portalSparkle } from '../common/portals';
 import { celebrate } from '../common/celebrate';
-import { countrysideDecor, clearOfLetter, popIn } from '../decor';
+import { clearOfLetter, popIn } from '../decor';
+import { farmScenery } from '../scenery';
 import { drawLoco, drawWagon, drawPerson, carShadow, type CarParts } from './drawings';
 
 const GAUGE = 2.7; // half distance between rails
@@ -32,7 +33,7 @@ export const trainTheme: ThemeModule = {
   ink: '#ffffff',
 
   decor(ctx) {
-    countrysideDecor(ctx, { pond: true });
+    farmScenery(ctx);
   },
 
   demoActor() {

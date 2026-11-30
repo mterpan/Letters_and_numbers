@@ -14,7 +14,8 @@ import { easeOutBack, easeInOutSine } from '../../fx/anim';
 import { sfx } from '../../audio';
 import { starBurst } from '../../fx/particles';
 import type { ThemeCtx, ThemeModule, RewardRun } from '../types';
-import { meadow, scatter, tree, bush, rock, clouds, birds, clearOfLetter, density, type Placed, AREA } from '../decor';
+import { scatter, clearOfLetter, density } from '../decor';
+import { siteScenery } from '../scenery';
 import { Convoy, type Vehicle } from '../common/convoy';
 import { Portals, portalSparkle } from '../common/portals';
 import { celebrate, prepReveal, sweepStrokes, fadeGhost, fadeInk } from '../common/celebrate';
@@ -127,43 +128,68 @@ function crane(ctx: ThemeCtx, x: number, y: number) {
   ctx.stage.tappables.push({ x, y, r: 5, tap: () => (spin = 360) });
 }
 
+/** Parked excavator whose arm digs now and then (dust puffs). */
+function excavator(ctx: ThemeCtx, x: number, y: number) {
+  const rot = ctx.rand.range(0, 360);
+  const root = s('g', { transform: `translate(${x} ${y}) rotate(${rot})` });
+  root.appendChild(s('rect', { x: -4.4, y: -3.6, width: 8.8, height: 7.2, rx: 1.2, fill: P.shadow, transform: 'translate(1 1.3)' }));
+  for (const yy of [-3.6, 2]) root.appendChild(s('rect', { x: -4.4, y: yy, width: 8.8, height: 1.6, rx: 0.8, fill: P.ink }));
+  const turret = s('g');
+  turret.appendChild(s('rect', { x: -3.2, y: -2.6, width: 6, height: 5.2, rx: 1, fill: P.yellow }));
+  turret.appendChild(s('rect', { x: -0.4, y: -2.2, width: 2.4, height: 2.2, rx: 0.4, fill: '#bfe9fb' }));
+  turret.appendChild(s('rect', { x: -3, y: -2.3, width: 2.2, height: 4.6, rx: 0.5, fill: P.ink, opacity: 0.2 }));
+  const arm = s('g', { transform: 'translate(2.6 1)' });
+  arm.appendChild(s('rect', { x: 0, y: -0.6, width: 8, height: 1.2, rx: 0.5, fill: P.orange }));
+  const bucket = s('g', { transform: 'translate(8 0)' });
+  bucket.appendChild(s('path', { d: 'M0 -1.4 L2 -1.6 L2 1.6 L0 1.4 Z', fill: P.ink }));
+  arm.appendChild(bucket);
+  turret.appendChild(arm);
+  root.appendChild(turret);
+  ctx.stage.layers.overhead.appendChild(root);
+  let t0 = ctx.rand.range(0, 5);
+  ctx.scope.add((dt) => {
+    t0 += dt;
+    const cycle = t0 % 6;
+    const swing = cycle < 3 ? Math.sin((cycle / 3) * Math.PI) * 40 : 0;
+    const reach = cycle > 3 && cycle < 5 ? 0.7 + 0.3 * Math.cos(((cycle - 3) / 2) * Math.PI * 2) : 1;
+    turret.setAttribute('transform', `rotate(${swing.toFixed(1)})`);
+    arm.setAttribute('transform', `translate(2.6 1) scale(${reach.toFixed(3)} 1)`);
+    if (cycle > 4 && cycle < 4.05) {
+      const a = ((rot + swing) * Math.PI) / 180;
+      ctx.stage.particles.burst(5, () => ({ x: x + Math.cos(a) * 9, y: y + Math.sin(a) * 9, vx: (Math.random() - 0.5) * 8, vy: (Math.random() - 0.5) * 8, drag: 2, size: 1, sizeEnd: 3, maxLife: 0.8, color: P.sand, alpha: 0.6, shape: 'puff', front: false }));
+    }
+  });
+}
+
 export const camionTheme: ThemeModule = {
   id: 'camion',
-  ghost: { fill: 'rgba(255,255,255,0.55)', edge: 'rgba(140,110,60,0.35)' },
+  ghost: { fill: 'rgba(255,255,255,0.7)', edge: 'rgba(150,110,50,0.45)' },
   ink: '#ffffff',
 
   decor(ctx) {
-    meadow(ctx);
-    const taken: Placed[] = [];
-    const g = ctx.stage.layers.ground;
-    // bare earth patches around the site
-    for (let i = 0; i < density(0.12); i++) {
-      const x = ctx.rand.range(AREA.x0, AREA.x1);
-      const y = ctx.rand.range(AREA.y0, AREA.y1);
-      g.appendChild(s('ellipse', { cx: x, cy: y, rx: ctx.rand.range(12, 26), ry: ctx.rand.range(8, 18), fill: P.sand, opacity: 0.75 }));
-    }
-    // sand piles
-    for (const p of scatter(ctx, density(0.05), 4, 6, 12, taken)) {
-      g.appendChild(s('ellipse', { cx: p.x + 1, cy: p.y + 1.2, rx: p.r * 1.1, ry: p.r * 0.85, fill: P.shadow }));
-      g.appendChild(s('ellipse', { cx: p.x, cy: p.y, rx: p.r, ry: p.r * 0.8, fill: P.sandDark }));
-      g.appendChild(s('ellipse', { cx: p.x - p.r * 0.2, cy: p.y - p.r * 0.2, rx: p.r * 0.55, ry: p.r * 0.4, fill: P.sand }));
-    }
-    // striped barriers
-    for (const p of scatter(ctx, density(0.05), 4, 4, 11, taken)) {
-      const rot = ctx.rand.range(0, 180);
-      const b = s('g', { transform: `translate(${p.x} ${p.y}) rotate(${rot})` });
-      b.appendChild(s('rect', { x: -4, y: -0.6, width: 8, height: 1.2, rx: 0.4, fill: P.shadow, transform: 'translate(0.5 0.7)' }));
-      b.appendChild(s('rect', { x: -4, y: -0.6, width: 8, height: 1.2, rx: 0.4, fill: P.white }));
-      for (let k = -3.5; k < 4; k += 2) b.appendChild(s('rect', { x: k, y: -0.6, width: 1, height: 1.2, fill: P.red }));
-      g.appendChild(b);
-    }
-    const [c] = scatter(ctx, 1, 4, 4, 13, taken, { x0: -15, y0: -25, x1: 115, y1: 125 });
-    if (c) crane(ctx, c.x, c.y);
-    for (const p of scatter(ctx, density(0.25), 4.5, 7.5, 12, taken)) tree(ctx, p.x, p.y, p.r, ctx.rand() < 0.3 ? 'pine' : 'round');
-    for (const p of scatter(ctx, density(0.2), 2.2, 3.4, 10, taken)) bush(ctx, p.x, p.y, p.r);
-    for (const p of scatter(ctx, density(0.15), 1.4, 2.6, 9, taken)) rock(ctx, p.x, p.y, p.r);
-    clouds(ctx, Math.max(3, density(0.04)));
-    birds(ctx);
+    siteScenery(ctx, (taken) => {
+      const g = ctx.stage.layers.ground;
+      // sand piles
+      const { x: vx, y: vy, w: vw, h: vh } = ctx.stage.vb;
+      const V = { x0: vx, y0: vy, x1: vx + vw, y1: vy + vh };
+      for (const p of scatter(ctx, density(0.04), 4, 6, 12, taken, V)) {
+        g.appendChild(s('ellipse', { cx: p.x + 1, cy: p.y + 1.2, rx: p.r * 1.1, ry: p.r * 0.85, fill: P.shadow }));
+        g.appendChild(s('ellipse', { cx: p.x, cy: p.y, rx: p.r, ry: p.r * 0.8, fill: P.sandDark }));
+        g.appendChild(s('ellipse', { cx: p.x - p.r * 0.2, cy: p.y - p.r * 0.2, rx: p.r * 0.55, ry: p.r * 0.4, fill: P.sand }));
+      }
+      // striped barriers
+      for (const p of scatter(ctx, density(0.04), 4, 4, 11, taken, V)) {
+        const rot = ctx.rand.range(0, 180);
+        const b = s('g', { transform: `translate(${p.x} ${p.y}) rotate(${rot})` });
+        b.appendChild(s('rect', { x: -4, y: -0.6, width: 8, height: 1.2, rx: 0.4, fill: P.shadow, transform: 'translate(0.5 0.7)' }));
+        b.appendChild(s('rect', { x: -4, y: -0.6, width: 8, height: 1.2, rx: 0.4, fill: P.white }));
+        for (let k = -3.5; k < 4; k += 2) b.appendChild(s('rect', { x: k, y: -0.6, width: 1, height: 1.2, fill: P.red }));
+        g.appendChild(b);
+      }
+      const [c] = scatter(ctx, 1, 4, 4, 13, taken, { x0: -15, y0: -25, x1: 115, y1: 125 });
+      if (c) crane(ctx, c.x, c.y);
+      for (const p of scatter(ctx, 1, 7, 7, 10, taken, V)) excavator(ctx, p.x, p.y);
+    });
   },
 
   demoActor() {

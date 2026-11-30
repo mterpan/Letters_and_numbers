@@ -14,7 +14,8 @@ import { easeOutBack } from '../../fx/anim';
 import { sfx } from '../../audio';
 import { starBurst } from '../../fx/particles';
 import type { ThemeCtx, ThemeModule, RewardRun } from '../types';
-import { countrysideDecor, density, clearOfLetter } from '../decor';
+import { clearOfLetter } from '../decor';
+import { townScenery } from '../scenery';
 import { Convoy, type Vehicle } from '../common/convoy';
 import { Portals, portalSparkle } from '../common/portals';
 import { celebrate, prepReveal, sweepStrokes, fadeGhost, fadeInk } from '../common/celebrate';
@@ -83,11 +84,11 @@ function drawTrafficLight(): { g: SVGGElement; lamps: SVGCircleElement[] } {
 
 export const voitureTheme: ThemeModule = {
   id: 'voiture',
-  ghost: { fill: 'rgba(255,255,255,0.55)', edge: 'rgba(58,143,79,0.35)' },
+  ghost: { fill: 'rgba(255,255,255,0.8)', edge: 'rgba(90,86,115,0.4)' },
   ink: '#ffffff',
 
   decor(ctx) {
-    countrysideDecor(ctx, { pond: true, houses: Math.max(4, density(0.08)) });
+    townScenery(ctx, (color) => drawCar(color, 'compact').g);
   },
 
   demoActor() {
