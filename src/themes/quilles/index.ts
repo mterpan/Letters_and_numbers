@@ -1,11 +1,11 @@
 /**
- * QUILLES theme (Q) — bowling at a garden party.
+ * QUILLES theme (Q) — an indoor bowling alley.
  *  transform : a polished wooden bowling lane is laid along each stroke in tracing order (planks,
  *              guide arrows pointing in the tracing direction); a set of pins pops up at the end
  *              of each stroke.
  *  reward    : a bowling ball rolls along the tracing (finger holes turning) and, at the end of
  *              each stroke, crashes into the pins: STRIKE! The pins fly, then stand up again.
- *  taps      : the ball bounces and speeds up; pins wobble and fall; balloons pop… back.
+ *  taps      : the ball bounces and speeds up; pins fall.
  *  finale    : fireworks and confetti.
  */
 import { P, FESTIVE } from '../../theme';
@@ -15,7 +15,7 @@ import { easeOutBack } from '../../fx/anim';
 import { sfx } from '../../audio';
 import { starBurst } from '../../fx/particles';
 import type { ThemeCtx, ThemeModule, RewardRun } from '../types';
-import { partyScenery } from '../scenery';
+import { bowlingScenery } from '../scenery';
 import { Convoy, type Vehicle } from '../common/convoy';
 import { Portals, portalSparkle } from '../common/portals';
 import { celebrate, prepReveal, sweepStrokes, fadeGhost, fadeInk } from '../common/celebrate';
@@ -63,11 +63,11 @@ let pinSets: PinSet[] = [];
 
 export const quillesTheme: ThemeModule = {
   id: 'quilles',
-  ghost: { fill: 'rgba(255,255,255,0.6)', edge: 'rgba(58,143,79,0.35)' },
+  ghost: { fill: 'rgba(255,255,255,0.45)', edge: 'rgba(255,255,255,0.3)' },
   ink: '#ffffff',
 
   decor(ctx) {
-    partyScenery(ctx);
+    bowlingScenery(ctx);
   },
 
   demoActor() {

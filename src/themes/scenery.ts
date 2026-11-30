@@ -1539,3 +1539,78 @@ export function desertScenery(ctx: ThemeCtx) {
   clouds(ctx, 2, 0.8);
   birds(ctx);
 }
+
+// ---------------------------------------------------------------------------------------------
+// BOWLING ALLEY (Quilles)
+// ---------------------------------------------------------------------------------------------
+
+export function bowlingScenery(ctx: ThemeCtx) {
+  meadow(ctx, '#34386f', '#3d4280', '#2a2d5c', { tufts: false });
+  const g = ctx.stage.layers.ground;
+  const o = ctx.stage.layers.overhead;
+  const taken: Placed[] = [];
+  const V = view(ctx, 6);
+  // the classic bowling-alley carpet: confetti squiggles, triangles and dots
+  const cols = [P.teal, P.pink, P.yellow, P.purple, P.blue];
+  for (let i = 0; i < density(1.6); i++) {
+    const x = ctx.rand.range(AREA.x0, AREA.x1);
+    const y = ctx.rand.range(AREA.y0, AREA.y1);
+    const col = ctx.rand.pick(cols);
+    const k = ctx.rand();
+    if (k < 0.35) g.appendChild(s('path', { d: `M${x} ${y} q1 -1.2 2 0 t2 0`, fill: 'none', stroke: col, 'stroke-width': 0.45, 'stroke-linecap': 'round', opacity: 0.55 }));
+    else if (k < 0.65) g.appendChild(s('path', { d: `M${x} ${y - 1} L${x + 1} ${y + 0.7} L${x - 1} ${y + 0.7} Z`, fill: col, opacity: 0.45, transform: `rotate(${ctx.rand.range(0, 360)} ${x} ${y})` }));
+    else g.appendChild(s('circle', { cx: x, cy: y, r: 0.55, fill: col, opacity: 0.5 }));
+  }
+  // neighbouring lanes (light wood, gutters, arrows, pins at the far end)
+  for (const l of placeRects(ctx, per(V, 0.05), 50, 70, 11, 11, 8, taken, [90])) {
+    const lg = s('g', { transform: `translate(${l.x} ${l.y}) rotate(${l.rot})` });
+    lg.appendChild(s('rect', { x: -l.w / 2, y: -7.4, width: l.w, height: 14.8, fill: P.steel }));
+    lg.appendChild(s('rect', { x: -l.w / 2, y: -5.6, width: l.w, height: 11.2, fill: '#e9c48a' }));
+    for (let y = -5; y < 5.6; y += 1.4) lg.appendChild(s('rect', { x: -l.w / 2, y, width: l.w, height: 0.15, fill: '#d6ab6c', opacity: 0.7 }));
+    for (let k = -2; k <= 2; k++) lg.appendChild(s('path', { d: `M${-l.w * 0.1 + Math.abs(k) * 1.6} ${k * 1.8 - 0.6} l1.2 0.6 l-1.2 0.6 z`, fill: P.redDark, opacity: 0.7 }));
+    // pins at one end, foul line at the other
+    for (const [px, py] of [
+      [0, 0],
+      [1.6, -1],
+      [1.6, 1],
+      [3.2, -2],
+      [3.2, 0],
+      [3.2, 2],
+    ])
+      lg.appendChild(s('circle', { cx: l.w / 2 - 6 + px, cy: py, r: 0.7, fill: P.white, stroke: P.red, 'stroke-width': 0.2 }));
+    lg.appendChild(s('rect', { x: -l.w / 2 + 3, y: -5.6, width: 0.4, height: 11.2, fill: P.red }));
+    g.appendChild(lg);
+  }
+  // ball racks
+  for (const r of placeRects(ctx, per(V, 0.08), 12, 12, 3.6, 3.6, 8, taken, [0, 90])) {
+    const rg = block(o, r.x, r.y, r.w, r.d, r.rot, P.steel, 1.4, 1.6);
+    for (let k = 0; k < 5; k++) {
+      rg.appendChild(s('circle', { cx: -4.6 + k * 2.3, r: 1.05, fill: [P.red, P.blue, P.teal, P.purple, P.orange][k] }));
+      rg.appendChild(s('circle', { cx: -4.9 + k * 2.3, cy: -0.35, r: 0.3, fill: P.white, opacity: 0.6 }));
+    }
+  }
+  // score screens glowing
+  for (const sc of placeRects(ctx, per(V, 0.05), 9, 9, 4, 4, 8, taken, [0, 90])) {
+    const sg = block(o, sc.x, sc.y, sc.w, sc.d, sc.rot, P.ink, 1.6, 0.6);
+    sg.appendChild(s('rect', { x: -4, y: -1.5, width: 8, height: 3, rx: 0.4, fill: P.nightDeep }));
+    for (let k = 0; k < 4; k++) sg.appendChild(s('rect', { x: -3.6 + k * 1.9, y: -1, width: 1.6, height: 2, rx: 0.2, fill: k === 1 ? P.yellow : P.teal, opacity: 0.85, class: k === 1 ? 'shimmer-soft' : undefined }));
+  }
+  // snack tables with stools
+  for (const p of scatter(ctx, per(V, 0.08), 4, 4, 9, taken, V)) {
+    for (let k = 0; k < 3; k++) {
+      const a = (k / 3) * Math.PI * 2 + 0.5;
+      o.appendChild(s('circle', { cx: p.x + Math.cos(a) * 3.4, cy: p.y + Math.sin(a) * 3.4, r: 1.1, fill: ctx.rand.pick([P.red, P.teal, P.yellow]) }));
+    }
+    o.appendChild(s('circle', { cx: p.x + 0.6, cy: p.y + 0.8, r: 2.4, fill: 'rgba(0,0,0,0.25)' }));
+    o.appendChild(s('circle', { cx: p.x, cy: p.y, r: 2.4, fill: P.white }));
+    o.appendChild(s('circle', { cx: p.x - 0.6, cy: p.y - 0.4, r: 0.7, fill: P.orange }));
+    o.appendChild(s('circle', { cx: p.x + 0.8, cy: p.y + 0.5, r: 0.5, fill: P.red }));
+  }
+  // disco spots sweeping over the carpet
+  for (let i = 0; i < 3; i++) {
+    const spot = s('circle', { r: 10, fill: [P.pink, P.teal, P.yellow][i], opacity: 0.08 });
+    g.appendChild(spot);
+    const ph = ctx.rand() * 6.28;
+    ctx.scope.add((_dt, t) => place(spot, (V.x0 + V.x1) / 2 + Math.cos(t * 0.3 + ph + i * 2) * (V.x1 - V.x0) * 0.35, (V.y0 + V.y1) / 2 + Math.sin(t * 0.4 + ph) * (V.y1 - V.y0) * 0.35));
+  }
+}
