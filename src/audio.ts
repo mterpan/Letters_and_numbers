@@ -88,7 +88,7 @@ export function pauseForSpeech(expectedSeconds: number) {
   clearTimeout(speakingTimer);
   // safety net: iOS sometimes never fires the end event
   speakingTimer = window.setTimeout(audioSuspect, (expectedSeconds + 2) * 1000);
-  if (ctx && ctx.state === 'running') void ctx.suspend().catch(() => {});
+  // note: the audio context is NOT suspended here — on iOS that blocks the voice and the display
 }
 
 /** …and come back when it is done (the next tap rebuilds the engine if iOS took the output away). */
@@ -96,8 +96,13 @@ export function audioSuspect() {
   speaking = false;
   clearTimeout(speakingTimer);
   if (!ctx) return;
-  void ctx.resume().catch(() => {});
-  needsRebuild = true;
+  if (ctx.state !== 'running') {
+    void ctx.resume().catch(() => {});
+    needsRebuild = true;
+  }
+  // otherwise the watchdog checks the clock and asks for a rebuild only if it is really frozen
+  frozenTicks = 0;
+  lastTime = -1;
 }
 
 /** Install the unlock on every kind of user gesture, a watchdog, and background handling. */
@@ -136,7 +141,8 @@ export function setMuted(m: boolean) {
 }
 
 function ready() {
-  return ctx && master && !muted && ctx.state === 'running' ? ctx : null;
+  // no sound effects while the voice speaks: they would cut each other on iOS
+  return ctx && master && !muted && !speaking && ctx.state === 'running' ? ctx : null;
 }
 
 /** One enveloped oscillator note. */

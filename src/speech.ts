@@ -21,13 +21,10 @@ if (typeof speechSynthesis !== 'undefined') {
   speechSynthesis.addEventListener?.('voiceschanged', pickVoice);
 }
 
-let primed = false;
-
-/** Only needed once per session: afterwards iOS lets the voice speak on its own. */
+/** Called synchronously from the tap that opens the word screen: iOS then allows the voice. */
 export function primeSpeech() {
   try {
-    if (primed || typeof speechSynthesis === 'undefined' || isMuted()) return;
-    primed = true;
+    if (typeof speechSynthesis === 'undefined' || isMuted()) return;
     const u = new SpeechSynthesisUtterance(' ');
     u.volume = 0;
     speechSynthesis.speak(u);
@@ -42,7 +39,8 @@ export function say(text: string) {
     if (!voice) pickVoice();
     // only speak with a French voice: an English voice reading French would be worse than silence
     if (!voice || !voice.lang.startsWith('fr')) return;
-    speechSynthesis.cancel();
+    // cancel only if something is queued: an unconditional cancel can stall iOS Safari
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.voice = voice;
     u.lang = voice.lang;

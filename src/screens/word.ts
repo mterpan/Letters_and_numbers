@@ -85,7 +85,7 @@ export function wordScreen(root: HTMLElement, id: string) {
   };
   // chime first, then the voice once it is over (they would cut each other on iOS)
   sfx.chime();
-  const timer = window.setTimeout(speak, 1000);
+  const timer = window.setTimeout(speak, 750);
 
   const idx = GLYPHS.indexOf(glyph);
   const next = GLYPHS[(idx + 1) % GLYPHS.length];
@@ -102,7 +102,7 @@ export function wordScreen(root: HTMLElement, id: string) {
   return () => {
     clearTimeout(timer);
     try {
-      speechSynthesis.cancel();
+      if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     } catch {
       /* ignore */
     }
