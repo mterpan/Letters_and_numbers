@@ -252,6 +252,21 @@ export const sfx = {
     tone(90 * pitch, 0, 0.6, { type: 'sawtooth', slideTo: 260 * pitch, vol: 0.05, attack: 0.03 });
     tone(180 * pitch, 0, 0.6, { type: 'square', slideTo: 520 * pitch, vol: 0.025, attack: 0.03 });
   },
+  chirp() {
+    [0, 0.1, 0.2].forEach((at, i) => tone(2200 + i * 300, at, 0.07, { slideTo: 3200 + i * 200, vol: 0.06 }));
+  },
+  /** bowling strike: crash of pins */
+  strike() {
+    noise(0, 0.25, { freq: 1500, q: 1.2, vol: 0.2, sweepTo: 600 });
+    for (let i = 0; i < 6; i++) tone(700 + Math.random() * 900, 0.02 + i * 0.03, 0.08, { type: 'triangle', vol: 0.06 });
+  },
+  /** robot beep-boop */
+  beepBoop() {
+    [880, 660, 990, 740].forEach((f, i) => tone(f, i * 0.09, 0.08, { type: 'square', vol: 0.045 }));
+  },
+  hiss() {
+    noise(0, 0.6, { freq: 5000, q: 1.5, vol: 0.09, attack: 0.08 });
+  },
   rumble() {
     noise(0, 0.5, { freq: 160, q: 0.7, vol: 0.18, type: 'lowpass' });
   },

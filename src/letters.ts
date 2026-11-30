@@ -185,6 +185,28 @@ export const GLYPHS: GlyphDef[] = [
     word: { text: 'une moto', word: 'moto', picture: 'moto' },
   },
   {
+    id: 'N',
+    char: 'N',
+    set: 'upper',
+    theme: 'neige',
+    strokes: [
+      { d: 'M20 8 L20 92' }, // barre gauche, de haut en bas
+      { d: 'M20 8 L80 92' }, // la diagonale, d'en haut à gauche vers en bas à droite
+      { d: 'M80 8 L80 92' }, // barre droite, de haut en bas
+    ],
+    word: { text: 'la neige', word: 'neige', picture: 'neige' },
+  },
+  {
+    id: 'O',
+    char: 'O',
+    set: 'upper',
+    theme: 'oiseau',
+    strokes: [
+      { d: 'M50 8 C27 8 13 28 13 50 C13 72 27 92 50 92 C73 92 87 72 87 50 C87 28 73 8 50 8' }, // d'en haut, je tourne vers la gauche et je reviens en haut
+    ],
+    word: { text: 'un oiseau', word: 'oiseau', picture: 'oiseau' },
+  },
+  {
     id: 'P',
     char: 'P',
     set: 'upper',
@@ -194,6 +216,39 @@ export const GLYPHS: GlyphDef[] = [
       { d: 'M26 8 L52 8 C80 8 80 52 52 52 L26 52' }, // la boucle, du haut vers le milieu
     ],
     word: { text: 'un papillon', word: 'papillon', picture: 'papillon' },
+  },
+  {
+    id: 'Q',
+    char: 'Q',
+    set: 'upper',
+    theme: 'quilles',
+    strokes: [
+      { d: 'M50 8 C27 8 13 28 13 50 C13 72 27 92 50 92 C73 92 87 72 87 50 C87 28 73 8 50 8' }, // le rond, comme le O
+      { d: 'M58 68 L84 94' }, // la petite queue, vers le bas à droite
+    ],
+    word: { text: 'des quilles', word: 'quilles', picture: 'quilles' },
+  },
+  {
+    id: 'R',
+    char: 'R',
+    set: 'upper',
+    theme: 'robot',
+    strokes: [
+      { d: 'M24 8 L24 92' }, // barre verticale, de haut en bas
+      { d: 'M24 8 L50 8 C78 8 78 52 50 52 L24 52' }, // la boucle
+      { d: 'M46 52 L80 92' }, // la jambe, vers le bas à droite
+    ],
+    word: { text: 'un robot', word: 'robot', picture: 'robot' },
+  },
+  {
+    id: 'S',
+    char: 'S',
+    set: 'upper',
+    theme: 'serpent',
+    strokes: [
+      { d: 'M78 20 C72 11 62 8 50 8 C34 8 22 16 22 29 C22 42 36 46 50 50 C66 54 80 58 80 72 C80 85 66 92 50 92 C38 92 27 88 21 79' }, // d'un seul geste, d'en haut à droite
+    ],
+    word: { text: 'un serpent', word: 'serpent', picture: 'serpent' },
   },
   {
     id: 'T',

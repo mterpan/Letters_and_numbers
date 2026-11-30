@@ -109,6 +109,20 @@ describe('StrokeTracer', () => {
     expect(t.ratio).toBeLessThan(0.2);
   });
 
+  it('traces a closed letter (O) all the way round, without completing at the start', () => {
+    const o = samplePath(GLYPHS.find((g) => g.id === 'O')!.strokes[0].d);
+    const t = new StrokeTracer(o, opts);
+    expect(t.down(o.pts[0])).not.toBe('ignored');
+    // wiggling around the start dot does not count as finishing the loop
+    t.move({ x: 52, y: 9 });
+    t.move({ x: 48, y: 7 });
+    expect(t.done).toBe(false);
+    const evs: string[] = [];
+    for (let i = 0; i < o.pts.length; i += 3) evs.push(t.move(o.pts[i]));
+    evs.push(t.move(o.pts[o.pts.length - 1]));
+    expect(evs).toContain('complete');
+  });
+
   it('follows a fast swipe with few pointer samples', () => {
     const t = new StrokeTracer(line(), opts);
     t.down({ x: 10, y: 50 });

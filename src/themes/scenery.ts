@@ -1184,3 +1184,358 @@ export function circuitScenery(ctx: ThemeCtx) {
   clouds(ctx, Math.max(3, density(0.04)));
   birds(ctx);
 }
+
+// ---------------------------------------------------------------------------------------------
+// SNOWY VILLAGE (Neige)
+// ---------------------------------------------------------------------------------------------
+
+function snowyPine(ctx: ThemeCtx, x: number, y: number, r: number) {
+  ctx.stage.layers.ground.appendChild(s('ellipse', { cx: x + r * 0.4, cy: y + r * 0.5, rx: r, ry: r * 0.9, fill: 'rgba(60,90,140,0.15)' }));
+  const g = s('g', { transform: `translate(${x} ${y})` });
+  for (const [k, col] of [
+    [1, P.leafDark],
+    [0.7, P.white],
+    [0.55, P.leafDark],
+    [0.3, P.white],
+  ] as const) {
+    let d = '';
+    for (let i = 0; i < 16; i++) {
+      const rr = (i % 2 ? 0.7 : 1) * r * k;
+      const a = (i / 16) * Math.PI * 2;
+      d += `${i ? 'L' : 'M'}${(Math.cos(a) * rr).toFixed(2)} ${(Math.sin(a) * rr).toFixed(2)}`;
+    }
+    g.appendChild(s('path', { d: d + 'Z', fill: col }));
+  }
+  ctx.stage.layers.overhead.appendChild(g);
+}
+
+export function winterScenery(ctx: ThemeCtx): { snowmen: Array<{ x: number; y: number; hat: SVGGElement }> } {
+  meadow(ctx, P.snow, P.white, P.iceDark, { tufts: false });
+  const g = ctx.stage.layers.ground;
+  const o = ctx.stage.layers.overhead;
+  const taken: Placed[] = [];
+  const V = view(ctx, 6);
+  // frozen pond
+  for (const p of scatter(ctx, 1, 9, 12, 11, taken, V)) {
+    g.appendChild(s('path', { d: blobPath(ctx, p.r * 1.08, 9), transform: `translate(${p.x} ${p.y})`, fill: P.iceDark }));
+    g.appendChild(s('path', { d: blobPath(ctx, p.r, 9), transform: `translate(${p.x} ${p.y})`, fill: '#bfe3f5' }));
+    for (let k = 0; k < 3; k++) g.appendChild(s('path', { d: `M${p.x - p.r * 0.5 + k * 3} ${p.y - 2} q2 2 4 0`, fill: 'none', stroke: P.white, 'stroke-width': 0.4, opacity: 0.8 }));
+  }
+  // chalets with snowy roofs and smoking chimneys
+  for (const c of placeRects(ctx, per(V, 0.08), 9, 12, 7, 9, 10, taken)) {
+    const cg = block(o, c.x, c.y, c.w, c.d, c.rot, P.white, 2.5, 1);
+    cg.appendChild(s('rect', { x: -c.w / 2, y: 0, width: c.w, height: c.d / 2, rx: 1, fill: P.iceDark }));
+    cg.appendChild(s('rect', { x: -c.w / 2 - 0.4, y: -c.d / 2 - 0.4, width: c.w + 0.8, height: 0.9, rx: 0.4, fill: P.woodDark }));
+    cg.appendChild(s('rect', { x: -c.w / 2 - 0.4, y: c.d / 2 - 0.5, width: c.w + 0.8, height: 0.9, rx: 0.4, fill: P.woodDark }));
+    const a = (c.rot * Math.PI) / 180;
+    const chx = c.x + Math.cos(a) * c.w * 0.25 - Math.sin(a) * -c.d * 0.25;
+    const chy = c.y + Math.sin(a) * c.w * 0.25 + Math.cos(a) * -c.d * 0.25;
+    o.appendChild(s('rect', { x: chx - 0.9, y: chy - 0.9, width: 1.8, height: 1.8, fill: P.redDark }));
+    ctx.scope.add((dt) => {
+      if (Math.random() < dt * 2) ctx.stage.particles.emit({ x: chx, y: chy, vx: 3, vy: -2, drag: 1, size: 0.6, sizeEnd: 2.6, maxLife: 2, color: '#e7e4ef', alpha: 0.7, shape: 'puff', front: true });
+    });
+  }
+  // snowmen (their hat hops on tap)
+  const snowmen: Array<{ x: number; y: number; hat: SVGGElement }> = [];
+  for (const p of scatter(ctx, Math.max(2, per(V, 0.06)), 3, 3, 10, taken, V)) {
+    o.appendChild(s('circle', { cx: p.x + 1, cy: p.y + 1.2, r: 3, fill: 'rgba(60,90,140,0.15)' }));
+    o.appendChild(s('circle', { cx: p.x, cy: p.y, r: 3, fill: P.white }));
+    o.appendChild(s('circle', { cx: p.x, cy: p.y, r: 3, fill: 'none', stroke: P.iceDark, 'stroke-width': 0.3 }));
+    o.appendChild(s('circle', { cx: p.x + 0.4, cy: p.y - 0.3, r: 1.9, fill: P.white, stroke: P.iceDark, 'stroke-width': 0.25 }));
+    o.appendChild(s('path', { d: `M${p.x - 1.6} ${p.y + 1.2} L${p.x + 2.2} ${p.y + 1.2}`, stroke: P.red, 'stroke-width': 0.9, 'stroke-linecap': 'round' }));
+    o.appendChild(s('path', { d: `M${p.x + 1.4} ${p.y - 0.3} L${p.x + 3} ${p.y - 0.1} L${p.x + 1.4} ${p.y + 0.2} Z`, fill: P.orange }));
+    const hat = s('g', { transform: `translate(${p.x + 0.4} ${p.y - 0.3})` });
+    hat.appendChild(s('circle', { r: 1.3, fill: P.ink }));
+    hat.appendChild(s('circle', { r: 0.8, fill: '#26243d' }));
+    o.appendChild(hat);
+    snowmen.push({ x: p.x, y: p.y, hat });
+  }
+  // street lamps and footprints
+  for (const p of scatter(ctx, per(V, 0.15), 0.8, 0.8, 9, taken, V)) {
+    o.appendChild(s('circle', { cx: p.x, cy: p.y, r: 0.9, fill: P.ink }));
+    o.appendChild(s('circle', { cx: p.x, cy: p.y, r: 0.5, fill: P.yellowLight }));
+    g.appendChild(s('circle', { cx: p.x, cy: p.y, r: 4, fill: P.yellowLight, opacity: 0.25 }));
+  }
+  for (let i = 0; i < per(V, 0.1); i++) {
+    let x = ctx.rand.range(V.x0, V.x1);
+    let y = ctx.rand.range(V.y0, V.y1);
+    const a = ctx.rand() * 6.28;
+    for (let k = 0; k < 6; k++) {
+      x += Math.cos(a) * 2;
+      y += Math.sin(a) * 2;
+      if (clearOfLetter(ctx, { x, y }, 8)) g.appendChild(s('ellipse', { cx: x + (k % 2 ? 0.6 : -0.6) * Math.sin(a), cy: y - (k % 2 ? 0.6 : -0.6) * Math.cos(a), rx: 0.5, ry: 0.35, fill: P.iceDark }));
+    }
+  }
+  for (const p of scatter(ctx, per(V, 0.35), 3, 5.5, 10, taken, V)) snowyPine(ctx, p.x, p.y, p.r);
+  for (const p of scatter(ctx, density(0.2), 3, 5.5, 10, taken)) snowyPine(ctx, p.x, p.y, p.r);
+  ctx.scope.add((dt) => {
+    if (Math.random() > dt * 10) return;
+    const vb = ctx.stage.vb;
+    ctx.stage.particles.emit({ x: vb.x + Math.random() * vb.w, y: vb.y - 2, vx: (Math.random() - 0.5) * 3, vy: 6 + Math.random() * 4, wobble: 4, maxLife: (vb.h + 10) / 8, size: 0.4 + Math.random() * 0.5, sizeEnd: 0.4, color: P.white, alpha: 0.95, shape: 'circle' });
+  });
+  return { snowmen };
+}
+
+// ---------------------------------------------------------------------------------------------
+// BIRD PARK (Oiseau)
+// ---------------------------------------------------------------------------------------------
+
+export function birdParkScenery(ctx: ThemeCtx) {
+  meadow(ctx, '#95d47f', '#aee09a', '#74bd66');
+  const g = ctx.stage.layers.ground;
+  const o = ctx.stage.layers.overhead;
+  const taken: Placed[] = [];
+  const V = view(ctx, 6);
+  // birdbath fountain
+  for (const p of scatter(ctx, 1, 4, 4, 11, taken, V)) {
+    g.appendChild(s('circle', { cx: p.x + 1, cy: p.y + 1.2, r: 4.2, fill: P.shadow }));
+    g.appendChild(s('circle', { cx: p.x, cy: p.y, r: 4.2, fill: P.rockLight }));
+    g.appendChild(s('circle', { cx: p.x, cy: p.y, r: 3.2, fill: P.water }));
+    g.appendChild(s('circle', { cx: p.x, cy: p.y, r: 0.8, fill: P.rock }));
+    ctx.scope.add((dt) => {
+      if (Math.random() < dt * 8) ctx.stage.particles.emit({ x: p.x, y: p.y, vx: (Math.random() - 0.5) * 6, vy: -6, gravity: 14, size: 0.3, sizeEnd: 0.2, maxLife: 0.6, color: P.white, shape: 'drop', front: false });
+    });
+  }
+  // birdhouses on poles and bird feeders
+  for (const p of scatter(ctx, per(V, 0.1), 2.6, 2.6, 10, taken, V)) {
+    const rot = ctx.rand.range(0, 360);
+    const hg = s('g', { transform: `translate(${p.x} ${p.y}) rotate(${rot})` });
+    hg.appendChild(s('rect', { x: -2.4, y: -2.4, width: 4.8, height: 4.8, rx: 0.5, fill: P.shadow, transform: 'translate(1 1.4)' }));
+    const col = ctx.rand.pick([P.red, P.blue, P.yellow, P.teal]);
+    hg.appendChild(s('rect', { x: -2.4, y: -2.4, width: 4.8, height: 2.4, rx: 0.4, fill: col }));
+    hg.appendChild(s('rect', { x: -2.4, y: 0, width: 4.8, height: 2.4, rx: 0.4, fill: col, opacity: 0.75 }));
+    hg.appendChild(s('rect', { x: -2.4, y: -0.2, width: 4.8, height: 0.4, fill: P.white, opacity: 0.6 }));
+    o.appendChild(hg);
+  }
+  // seeds scattered on the ground
+  for (let i = 0; i < per(V, 1); i++) {
+    const x = ctx.rand.range(V.x0, V.x1);
+    const y = ctx.rand.range(V.y0, V.y1);
+    g.appendChild(s('ellipse', { cx: x, cy: y, rx: 0.35, ry: 0.22, fill: P.sandDark, transform: `rotate(${ctx.rand.range(0, 180)} ${x} ${y})` }));
+  }
+  // little birds pecking on the ground
+  for (const p of scatter(ctx, per(V, 0.15), 1.4, 1.4, 9, taken, V)) {
+    const b = s('g', { transform: `translate(${p.x} ${p.y}) rotate(${ctx.rand.range(0, 360)})` });
+    const peck = s('g', { class: 'peck', style: `animation-delay:${(-ctx.rand() * 2).toFixed(2)}s` });
+    const col = ctx.rand.pick([P.blue, P.orange, P.trunk, P.yellow]);
+    peck.appendChild(s('ellipse', { rx: 1.4, ry: 0.9, fill: col }));
+    peck.appendChild(s('path', { d: 'M-1.2 0 L-2.2 -0.5 L-2.2 0.5 Z', fill: col }));
+    peck.appendChild(s('circle', { cx: 1.2, r: 0.6, fill: col }));
+    peck.appendChild(s('path', { d: 'M1.7 -0.2 L2.3 0 L1.7 0.2 Z', fill: P.orange }));
+    b.appendChild(peck);
+    g.appendChild(b);
+  }
+  for (const p of scatter(ctx, per(V, 0.3), 4, 7, 11, taken, V)) tree(ctx, p.x, p.y, p.r);
+  for (const p of scatter(ctx, density(0.15), 4, 7, 11, taken)) tree(ctx, p.x, p.y, p.r);
+  for (const p of scatter(ctx, per(V, 0.15), 2, 3, 9, taken, V)) bush(ctx, p.x, p.y, p.r);
+  flowersBed(ctx, density(1), taken);
+  clouds(ctx, Math.max(3, density(0.04)));
+  birds(ctx);
+}
+
+// ---------------------------------------------------------------------------------------------
+// GARDEN PARTY (Quilles)
+// ---------------------------------------------------------------------------------------------
+
+export function partyScenery(ctx: ThemeCtx) {
+  meadow(ctx);
+  const g = ctx.stage.layers.ground;
+  const o = ctx.stage.layers.overhead;
+  const taken: Placed[] = [];
+  const V = view(ctx, 6);
+  // picnic blankets (gingham) with plates
+  for (const b of placeRects(ctx, per(V, 0.06), 10, 12, 8, 9, 9, taken, [0, 20, 70, 110])) {
+    const bg = s('g', { transform: `translate(${b.x} ${b.y}) rotate(${b.rot})` });
+    const col = ctx.rand.pick([P.red, P.blue, P.teal]);
+    bg.appendChild(s('rect', { x: -b.w / 2, y: -b.d / 2, width: b.w, height: b.d, fill: P.white }));
+    for (let x = -b.w / 2; x < b.w / 2; x += 2) bg.appendChild(s('rect', { x, y: -b.d / 2, width: 1, height: b.d, fill: col, opacity: 0.5 }));
+    for (let y = -b.d / 2; y < b.d / 2; y += 2) bg.appendChild(s('rect', { x: -b.w / 2, y, width: b.w, height: 1, fill: col, opacity: 0.5 }));
+    for (const [x, y] of [
+      [-2, -1.5],
+      [2, 1.5],
+    ]) {
+      bg.appendChild(s('circle', { cx: x, cy: y, r: 1.4, fill: P.white }));
+      bg.appendChild(s('circle', { cx: x, cy: y, r: 0.7, fill: ctx.rand.pick([P.red, P.yellow, P.pink]) }));
+    }
+    g.appendChild(bg);
+  }
+  // bunting garlands between poles
+  for (const b of placeRects(ctx, per(V, 0.04), 22, 30, 1, 1, 9, taken, [0, 15, 165])) {
+    const bg = s('g', { transform: `translate(${b.x} ${b.y}) rotate(${b.rot})` });
+    bg.appendChild(s('path', { d: `M${-b.w / 2} 0 Q0 2 ${b.w / 2} 0`, fill: 'none', stroke: P.ink, 'stroke-width': 0.2 }));
+    const n = Math.floor(b.w / 2.4);
+    for (let k = 0; k <= n; k++) {
+      const x = -b.w / 2 + k * 2.4;
+      const y = 2 * (1 - Math.pow((2 * x) / b.w, 2)) * 0.5;
+      bg.appendChild(s('path', { d: `M${x - 0.8} ${y} L${x + 0.8} ${y} L${x} ${y + 1.6} Z`, fill: [P.red, P.yellow, P.blue, P.teal, P.pink][k % 5] }));
+    }
+    o.appendChild(bg);
+  }
+  // balloons tied on stakes, bobbing
+  for (const p of scatter(ctx, per(V, 0.1), 2, 2, 9, taken, V)) {
+    const col = ctx.rand.pick([P.red, P.pink, P.yellow, P.blue, P.purple, P.teal]);
+    const bg = s('g', { transform: `translate(${p.x} ${p.y})` });
+    const bob = s('g', { class: 'sway', style: `animation-duration:${(1.8 + ctx.rand()).toFixed(2)}s` });
+    bob.appendChild(s('ellipse', { cx: 2, cy: 2.6, rx: 1.8, ry: 2, fill: P.shadow }));
+    bob.appendChild(s('ellipse', { rx: 1.8, ry: 2, fill: col }));
+    bob.appendChild(s('ellipse', { cx: -0.6, cy: -0.7, rx: 0.5, ry: 0.7, fill: P.white, opacity: 0.6 }));
+    bg.appendChild(bob);
+    o.appendChild(bg);
+    ctx.stage.tappables.push({ x: p.x, y: p.y, r: 2.4, tap: () => { sfx.pop(1.6); bob.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.4)' }, { transform: 'scale(1)' }], { duration: 300 }); } });
+  }
+  for (const p of scatter(ctx, per(V, 0.15), 4, 6.5, 11, taken, V)) tree(ctx, p.x, p.y, p.r);
+  for (const p of scatter(ctx, density(0.15), 4, 6.5, 11, taken)) tree(ctx, p.x, p.y, p.r);
+  flowersBed(ctx, density(0.7), taken);
+  clouds(ctx, Math.max(3, density(0.04)));
+  birds(ctx);
+}
+
+// ---------------------------------------------------------------------------------------------
+// ROBOT LAB (Robot)
+// ---------------------------------------------------------------------------------------------
+
+export function labScenery(ctx: ThemeCtx) {
+  meadow(ctx, '#cfd6e6', '#dce2ef', '#b9c2d6', { tufts: false });
+  const g = ctx.stage.layers.ground;
+  const o = ctx.stage.layers.overhead;
+  const taken: Placed[] = [];
+  const V = view(ctx, 6);
+  // floor tiles
+  for (let x = Math.floor(AREA.x0 / 10) * 10; x < AREA.x1; x += 10) g.appendChild(s('rect', { x, y: AREA.y0, width: 0.25, height: AREA.y1 - AREA.y0, fill: '#b3bcd2' }));
+  for (let y = Math.floor(AREA.y0 / 10) * 10; y < AREA.y1; y += 10) g.appendChild(s('rect', { x: AREA.x0, y, width: AREA.x1 - AREA.x0, height: 0.25, fill: '#b3bcd2' }));
+  // glowing circuit traces on the floor
+  for (let i = 0; i < per(V, 0.15); i++) {
+    let x = Math.round(ctx.rand.range(V.x0, V.x1) / 5) * 5;
+    let y = Math.round(ctx.rand.range(V.y0, V.y1) / 5) * 5;
+    let d = `M${x} ${y}`;
+    for (let k = 0; k < 4; k++) {
+      if (k % 2) x += ctx.rand.pick([-10, -5, 5, 10]);
+      else y += ctx.rand.pick([-10, -5, 5, 10]);
+      d += ` L${x} ${y}`;
+    }
+    g.appendChild(s('path', { d, fill: 'none', stroke: P.teal, 'stroke-width': 0.5, opacity: 0.6 }));
+    g.appendChild(s('circle', { cx: x, cy: y, r: 0.8, fill: P.teal, class: 'shimmer-soft' }));
+  }
+  // consoles with blinking lights
+  for (const c of placeRects(ctx, per(V, 0.08), 10, 14, 5, 6, 9, taken)) {
+    const cg = block(o, c.x, c.y, c.w, c.d, c.rot, P.steel, 2, 0.8);
+    cg.appendChild(s('rect', { x: -c.w / 2 + 0.8, y: -c.d / 2 + 0.8, width: c.w * 0.45, height: c.d - 1.6, rx: 0.4, fill: P.nightDeep }));
+    cg.appendChild(s('path', { d: `M${-c.w / 2 + 1.2} 0 l1 -1 l1 1.5 l1 -2 l1 1.5`, fill: 'none', stroke: P.teal, 'stroke-width': 0.3 }));
+    for (let k = 0; k < 4; k++) cg.appendChild(s('circle', { cx: c.w * 0.1 + k * 1.3, cy: -c.d * 0.2, r: 0.45, fill: [P.red, P.yellow, P.teal, P.blue][k], class: 'beacon', style: `animation-delay:${(k * 0.15).toFixed(2)}s` }));
+    cg.appendChild(s('rect', { x: c.w * 0.05, y: c.d * 0.05, width: c.w * 0.38, height: 1, rx: 0.4, fill: P.steelLight }));
+  }
+  // big turning gears
+  for (const p of scatter(ctx, per(V, 0.08), 3, 5, 10, taken, V)) {
+    const gg = s('g', { transform: `translate(${p.x} ${p.y})` });
+    const spin = s('g', { class: 'spin', style: `animation-duration:${(4 + ctx.rand() * 4).toFixed(1)}s` });
+    for (let k = 0; k < 8; k++) spin.appendChild(s('rect', { x: -0.7, y: -p.r - 0.8, width: 1.4, height: 1.8, rx: 0.3, fill: P.steel, transform: `rotate(${k * 45})` }));
+    spin.appendChild(s('circle', { r: p.r, fill: P.steel }));
+    spin.appendChild(s('circle', { r: p.r * 0.45, fill: P.steelLight }));
+    spin.appendChild(s('circle', { r: p.r * 0.15, fill: P.ink }));
+    gg.appendChild(spin);
+    g.appendChild(gg);
+  }
+  // little drones zipping around
+  for (let i = 0; i < 2; i++) {
+    const d = s('g');
+    for (const [x, y] of [
+      [-1.6, -1.6],
+      [1.6, -1.6],
+      [-1.6, 1.6],
+      [1.6, 1.6],
+    ]) {
+      d.appendChild(s('circle', { cx: x, cy: y, r: 1.1, fill: P.white, opacity: 0.4 }));
+      d.appendChild(s('circle', { cx: x, cy: y, r: 0.3, fill: P.ink }));
+    }
+    d.appendChild(s('rect', { x: -1.2, y: -1.2, width: 2.4, height: 2.4, rx: 0.6, fill: P.orange }));
+    d.appendChild(s('circle', { r: 0.5, fill: P.teal, class: 'beacon' }));
+    ctx.stage.layers.sky.appendChild(d);
+    let x = ctx.rand.range(V.x0, V.x1);
+    let y = ctx.rand.range(V.y0, V.y1);
+    let tx = x;
+    let ty = y;
+    ctx.scope.add((dt, t) => {
+      const dd = Math.hypot(tx - x, ty - y);
+      if (dd < 1) {
+        tx = ctx.rand.range(V.x0 + 8, V.x1 - 8);
+        ty = ctx.rand.range(V.y0 + 8, V.y1 - 8);
+      } else {
+        x += ((tx - x) / dd) * Math.min(dd, dt * 18);
+        y += ((ty - y) / dd) * Math.min(dd, dt * 18);
+      }
+      place(d, x, y + Math.sin(t * 3 + i) * 0.6, Math.sin(t + i) * 15);
+    });
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// DESERT (Serpent)
+// ---------------------------------------------------------------------------------------------
+
+function cactus(ctx: ThemeCtx, x: number, y: number, r: number) {
+  ctx.stage.layers.ground.appendChild(s('ellipse', { cx: x + r * 0.4, cy: y + r * 0.5, rx: r, ry: r * 0.8, fill: P.shadow }));
+  const g = s('g', { transform: `translate(${x} ${y})` });
+  g.appendChild(s('circle', { r, fill: '#5aa864' }));
+  for (let k = 0; k < 8; k++) g.appendChild(s('path', { d: `M0 0 L${Math.cos((k / 8) * 6.28) * r} ${Math.sin((k / 8) * 6.28) * r}`, stroke: '#3f8f50', 'stroke-width': 0.35 }));
+  g.appendChild(s('circle', { r: r * 0.4, fill: '#7cc883' }));
+  if (ctx.rand() < 0.5) g.appendChild(s('circle', { cx: r * 0.3, cy: -r * 0.3, r: r * 0.25, fill: P.pink }));
+  // arms
+  for (const a of [ctx.rand.range(0, 6.28), ctx.rand.range(0, 6.28)]) g.appendChild(s('circle', { cx: Math.cos(a) * r * 1.2, cy: Math.sin(a) * r * 1.2, r: r * 0.45, fill: '#5aa864' }));
+  ctx.stage.layers.overhead.appendChild(g);
+}
+
+export function desertScenery(ctx: ThemeCtx) {
+  meadow(ctx, '#f2d391', '#f7e0aa', '#e3bd72', { tufts: false });
+  const g = ctx.stage.layers.ground;
+  const taken: Placed[] = [];
+  const V = view(ctx, 6);
+  // dune ripples
+  for (let i = 0; i < per(V, 0.5); i++) {
+    const x = ctx.rand.range(V.x0, V.x1);
+    const y = ctx.rand.range(V.y0, V.y1);
+    const w = ctx.rand.range(6, 14);
+    if (!clearOfLetter(ctx, { x, y }, 9)) continue;
+    g.appendChild(s('path', { d: `M${x - w / 2} ${y} q${w / 4} -1.6 ${w / 2} 0 t${w / 2} 0`, fill: 'none', stroke: '#dcb267', 'stroke-width': 0.5, opacity: 0.8 }));
+  }
+  // oasis with palms
+  for (const p of scatter(ctx, 1, 8, 10, 12, taken, V)) {
+    g.appendChild(s('path', { d: blobPath(ctx, p.r * 1.25, 9), transform: `translate(${p.x} ${p.y})`, fill: P.grass }));
+    g.appendChild(s('path', { d: blobPath(ctx, p.r, 9), transform: `translate(${p.x} ${p.y})`, fill: P.water }));
+    g.appendChild(s('ellipse', { cx: p.x, cy: p.y, rx: p.r * 0.3, ry: 0.5, fill: P.white, class: 'shimmer' }));
+    for (let k = 0; k < 3; k++) {
+      const a = ctx.rand() * 6.28;
+      palm(ctx, p.x + Math.cos(a) * p.r * 1.2, p.y + Math.sin(a) * p.r * 1.1, 5);
+    }
+  }
+  // red rocks
+  for (const p of scatter(ctx, per(V, 0.15), 2, 5, 9, taken, V)) {
+    const at = `translate(${p.x} ${p.y})`;
+    g.appendChild(s('path', { d: blobPath(ctx, p.r * 1.05, 7), transform: `${at} translate(${p.r * 0.3} ${p.r * 0.35})`, fill: P.shadow }));
+    g.appendChild(s('path', { d: blobPath(ctx, p.r, 7), transform: at, fill: '#d98c5f' }));
+    g.appendChild(s('path', { d: blobPath(ctx, p.r * 0.55, 6), transform: `${at} translate(${-p.r * 0.2} ${-p.r * 0.2})`, fill: '#eaa77c' }));
+  }
+  for (const p of scatter(ctx, per(V, 0.25), 2, 3.4, 9, taken, V)) cactus(ctx, p.x, p.y, p.r);
+  for (const p of scatter(ctx, density(0.15), 2, 3.4, 9, taken)) cactus(ctx, p.x, p.y, p.r);
+  // a lizard darting around now and then; tumbleweeds rolling
+  ctx.scope.add((dt) => {
+    if (Math.random() > dt * 0.25) return;
+    const vb = ctx.stage.vb;
+    const y = vb.y + Math.random() * vb.h;
+    const tw = s('g');
+    tw.appendChild(s('circle', { r: 2, fill: 'none', stroke: '#b08a5a', 'stroke-width': 0.4 }));
+    tw.appendChild(s('circle', { r: 1.2, fill: 'none', stroke: '#b08a5a', 'stroke-width': 0.35 }));
+    tw.appendChild(s('path', { d: 'M-2 0 L2 0 M0 -2 L0 2', stroke: '#b08a5a', 'stroke-width': 0.3 }));
+    ctx.stage.layers.overhead.appendChild(tw);
+    let x = vb.x - 4;
+    ctx.scope.add((d2, t) => {
+      x += d2 * 16;
+      place(tw, x, y + Math.abs(Math.sin(t * 5)) * -1.2, x * 20);
+      if (x > vb.x + vb.w + 4) {
+        tw.remove();
+        return false;
+      }
+    });
+  });
+  clouds(ctx, 2, 0.8);
+  birds(ctx);
+}
