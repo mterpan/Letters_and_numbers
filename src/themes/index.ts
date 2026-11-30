@@ -11,6 +11,10 @@ import { dinosaureTheme } from './dinosaure';
 import { escargotTheme } from './escargot';
 import { grenouilleTheme } from './grenouille';
 import { iglooTheme } from './igloo';
+import { jungleTheme } from './jungle';
+import { kayakTheme } from './kayak';
+import { lapinTheme } from './lapin';
+import { motoTheme } from './moto';
 
 /** Theme registry. Themes not yet implemented fall back to Train so every letter stays playable. */
 const THEMES: Partial<Record<ThemeId, ThemeModule>> = {
@@ -26,6 +30,10 @@ const THEMES: Partial<Record<ThemeId, ThemeModule>> = {
   escargot: escargotTheme,
   grenouille: grenouilleTheme,
   igloo: iglooTheme,
+  jungle: jungleTheme,
+  kayak: kayakTheme,
+  lapin: lapinTheme,
+  moto: motoTheme,
 };
 
 export const getTheme = (id: ThemeId): ThemeModule => THEMES[id] ?? trainTheme;

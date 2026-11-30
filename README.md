@@ -2,7 +2,7 @@
 
 Application web installable (PWA) pour enfants de 3-4 ans : on trace chaque lettre majuscule avec le doigt, dans l'ordre et le sens enseignés en maternelle, puis le thème de la lettre s'anime sur le tracé (un train qui parcourt le A, etc.).
 
-> **État : étape 2 en cours.** Un thème par lettre, nommé d'après un mot qui commence par cette lettre (A Avion, B Bateau, C Camion… T Train, V Voiture…). Faits : **A Avion, B Bateau, C Camion, D Dinosaure, E Escargot, F Fusée, G Grenouille, H Hélicoptère, I Igloo, P Papillon, T Train, V Voiture**, chacun avec son propre décor. La PWA hors ligne, l'écran « mot » et les transitions arrivent ensuite.
+> **État : étape 2 en cours.** Un thème par lettre, nommé d'après un mot qui commence par cette lettre (A Avion, B Bateau, C Camion… T Train, V Voiture…). Faits : **A Avion, B Bateau, C Camion, D Dinosaure, E Escargot, F Fusée, G Grenouille, H Hélicoptère, I Igloo, J Jungle, K Kayak, L Lapin, M Moto, P Papillon, T Train, V Voiture**, chacun avec son propre décor. La PWA hors ligne, l'écran « mot » et les transitions arrivent ensuite.
 >
 > Version en ligne : https://mterpan.github.io/Letters_and_numbers/ (republiée à chaque push).
 

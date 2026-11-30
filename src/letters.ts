@@ -140,6 +140,51 @@ export const GLYPHS: GlyphDef[] = [
     word: { text: 'un igloo', word: 'igloo', picture: 'igloo' },
   },
   {
+    id: 'J',
+    char: 'J',
+    set: 'upper',
+    theme: 'jungle',
+    strokes: [
+      { d: 'M66 8 L66 64 C66 84 56 92 43 92 C31 92 22 84 20 72' }, // je descends puis je tourne vers la gauche
+    ],
+    word: { text: 'la jungle', word: 'jungle', picture: 'jungle' },
+  },
+  {
+    id: 'K',
+    char: 'K',
+    set: 'upper',
+    theme: 'kayak',
+    strokes: [
+      { d: 'M26 8 L26 92' }, // barre verticale, de haut en bas
+      { d: 'M76 8 L27 54' }, // le bras : d'en haut à droite vers la barre
+      { d: 'M38 44 L78 92' }, // la jambe : vers le bas à droite
+    ],
+    word: { text: 'un kayak', word: 'kayak', picture: 'kayak' },
+  },
+  {
+    id: 'L',
+    char: 'L',
+    set: 'upper',
+    theme: 'lapin',
+    strokes: [
+      { d: 'M28 8 L28 92' }, // barre verticale, de haut en bas
+      { d: 'M28 92 L76 92' }, // barre du bas, de gauche à droite
+    ],
+    word: { text: 'un lapin', word: 'lapin', picture: 'lapin' },
+  },
+  {
+    id: 'M',
+    char: 'M',
+    set: 'upper',
+    theme: 'moto',
+    strokes: [
+      { d: 'M16 8 L16 92' }, // barre gauche, de haut en bas
+      { d: 'M16 8 L50 62 L84 8' }, // je descends au milieu, je remonte
+      { d: 'M84 8 L84 92' }, // barre droite, de haut en bas
+    ],
+    word: { text: 'une moto', word: 'moto', picture: 'moto' },
+  },
+  {
     id: 'P',
     char: 'P',
     set: 'upper',

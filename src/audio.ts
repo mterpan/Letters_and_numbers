@@ -239,6 +239,19 @@ export const sfx = {
   squish() {
     noise(0, 0.15, { freq: 700, q: 3, vol: 0.08, sweepTo: 300 });
   },
+  /** monkey "hou hou ha ha" */
+  hoot() {
+    [0, 0.14, 0.3, 0.42].forEach((at, i) => tone(i < 2 ? 520 : 760, at, 0.11, { type: 'triangle', slideTo: i < 2 ? 700 : 980, vol: 0.1 }));
+  },
+  /** carrot crunch */
+  munch() {
+    for (let i = 0; i < 3; i++) noise(i * 0.09, 0.05, { freq: 2600, q: 2, vol: 0.12 });
+  },
+  /** motorbike engine rev */
+  rev(pitch = 1) {
+    tone(90 * pitch, 0, 0.6, { type: 'sawtooth', slideTo: 260 * pitch, vol: 0.05, attack: 0.03 });
+    tone(180 * pitch, 0, 0.6, { type: 'square', slideTo: 520 * pitch, vol: 0.025, attack: 0.03 });
+  },
   rumble() {
     noise(0, 0.5, { freq: 160, q: 0.7, vol: 0.18, type: 'lowpass' });
   },
