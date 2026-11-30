@@ -23,6 +23,9 @@ let muted = load('muted', false);
  * tap rebuilds a fresh context inside that gesture (the only moment iOS allows it).
  */
 let needsRebuild = false;
+/** true while the device voice is speaking: sound effects pause and the repair waits */
+let speaking = false;
+let speakingTimer = 0;
 let lastTime = -1;
 let frozenTicks = 0;
 
@@ -61,6 +64,8 @@ function poke() {
 }
 
 export function unlock() {
+  // never touch the audio engine while the voice speaks: on iOS it would cut the voice
+  if (speaking) return;
   try {
     // iOS 17+: play even when the ring/silent switch is on silent, like a game would
     const nav = navigator as Navigator & { audioSession?: { type: string } };
@@ -74,8 +79,22 @@ export function unlock() {
   }
 }
 
-/** Called when speech synthesis finishes: on iOS it may have taken the audio output away. */
+/**
+ * The voice and the sound effects share the audio output on iOS and cut each other when they
+ * overlap, so they take turns: effects pause while the voice speaks…
+ */
+export function pauseForSpeech(expectedSeconds: number) {
+  speaking = true;
+  clearTimeout(speakingTimer);
+  // safety net: iOS sometimes never fires the end event
+  speakingTimer = window.setTimeout(audioSuspect, (expectedSeconds + 2) * 1000);
+  if (ctx && ctx.state === 'running') void ctx.suspend().catch(() => {});
+}
+
+/** …and come back when it is done (the next tap rebuilds the engine if iOS took the output away). */
 export function audioSuspect() {
+  speaking = false;
+  clearTimeout(speakingTimer);
   if (!ctx) return;
   void ctx.resume().catch(() => {});
   needsRebuild = true;
@@ -96,7 +115,7 @@ export function installAudioUnlock() {
   });
   window.addEventListener('pageshow', () => (needsRebuild = true));
   setInterval(() => {
-    if (!ctx || document.visibilityState !== 'visible') return;
+    if (!ctx || speaking || document.visibilityState !== 'visible') return;
     if (ctx.state === 'running') {
       // a running context whose clock does not move is dead
       frozenTicks = ctx.currentTime === lastTime ? frozenTicks + 1 : 0;

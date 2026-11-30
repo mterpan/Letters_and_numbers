@@ -83,8 +83,9 @@ export function wordScreen(root: HTMLElement, id: string) {
     say(text);
     wiggle.animate([{ transform: 'rotate(0) scale(1)' }, { transform: 'rotate(-6deg) scale(1.08)' }, { transform: 'rotate(5deg) scale(1.05)' }, { transform: 'rotate(0) scale(1)' }], { duration: 600, easing: 'ease-out' });
   };
-  const timer = window.setTimeout(speak, 650);
+  // chime first, then the voice once it is over (they would cut each other on iOS)
   sfx.chime();
+  const timer = window.setTimeout(speak, 1000);
 
   const idx = GLYPHS.indexOf(glyph);
   const next = GLYPHS[(idx + 1) % GLYPHS.length];

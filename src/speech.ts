@@ -3,7 +3,7 @@
  * the sound is muted. iOS only allows speech that starts inside a user gesture, so `primeSpeech()`
  * is called synchronously from the tap that opens the word screen.
  */
-import { isMuted, audioSuspect } from './audio';
+import { isMuted, audioSuspect, pauseForSpeech } from './audio';
 
 let voice: SpeechSynthesisVoice | null = null;
 
@@ -21,12 +21,15 @@ if (typeof speechSynthesis !== 'undefined') {
   speechSynthesis.addEventListener?.('voiceschanged', pickVoice);
 }
 
+let primed = false;
+
+/** Only needed once per session: afterwards iOS lets the voice speak on its own. */
 export function primeSpeech() {
   try {
-    if (typeof speechSynthesis === 'undefined' || isMuted()) return;
+    if (primed || typeof speechSynthesis === 'undefined' || isMuted()) return;
+    primed = true;
     const u = new SpeechSynthesisUtterance(' ');
     u.volume = 0;
-    u.onend = u.onerror = audioSuspect;
     speechSynthesis.speak(u);
   } catch {
     /* ignore */
@@ -45,7 +48,8 @@ export function say(text: string) {
     u.lang = voice.lang;
     u.rate = 0.85;
     u.pitch = 1.1;
-    // speech can steal the audio output from the sound effects on iOS: repair afterwards
+    // the voice and the sound effects take turns (they cut each other on iOS)
+    pauseForSpeech(0.5 + text.length * 0.09);
     u.onend = u.onerror = audioSuspect;
     speechSynthesis.speak(u);
   } catch {
