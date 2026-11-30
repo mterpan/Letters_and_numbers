@@ -34,6 +34,8 @@ export class Stage {
   u = 1;
   /** decor elements that react to taps during the reward (trees, clouds…) */
   tappables: Array<{ x: number; y: number; r: number; tap: () => void }> = [];
+  /** bounding box of the current glyph (glyph units) that must fit on screen */
+  private fit = { x0: 0, y0: 0, x1: 100, y1: 100 };
   private ro: ResizeObserver;
   private resizeCbs: Array<() => void> = [];
 
@@ -71,6 +73,18 @@ export class Stage {
     this.layout();
   }
 
+  /** Size the view on the glyph's real outline (so narrow letters get as big as wide ones). */
+  setFit(pts: Pt[]) {
+    if (!pts.length) return;
+    this.fit = {
+      x0: Math.min(...pts.map((p) => p.x)),
+      y0: Math.min(...pts.map((p) => p.y)),
+      x1: Math.max(...pts.map((p) => p.x)),
+      y1: Math.max(...pts.map((p) => p.y)),
+    };
+    this.layout();
+  }
+
   onResize(cb: () => void) {
     this.resizeCbs.push(cb);
   }
@@ -79,15 +93,20 @@ export class Stage {
     const r = this.el.getBoundingClientRect();
     const W = Math.max(1, r.width);
     const H = Math.max(1, r.height);
-    // the 100-unit glyph box fills most of the free area under the top bar
-    // (the ghost stroke is ~15 units wide, so ~8 % margin keeps it fully on screen)
+    // the glyph's own outline (plus the half-width of the thick ghost stroke) fills almost all of
+    // the free area under the top bar
     const top = Math.min(this.topInset(), H * 0.3);
     const free = H - top;
-    const size = Math.min(W * 0.84, free * 0.84);
-    this.u = 100 / size;
+    const m = 9;
+    const f = this.fit;
+    const bw = f.x1 - f.x0 + 2 * m;
+    const bh = f.y1 - f.y0 + 2 * m;
+    this.u = Math.max(bw / (W * 0.97), bh / (free * 0.94));
     const w = W * this.u;
     const h = H * this.u;
-    this.vb = { x: 50 - w / 2, y: 50 - (top + free / 2) * this.u, w, h };
+    const cx = (f.x0 + f.x1) / 2;
+    const cy = (f.y0 + f.y1) / 2;
+    this.vb = { x: cx - w / 2, y: cy - (top + free / 2) * this.u, w, h };
     const vbs = `${this.vb.x} ${this.vb.y} ${w} ${h}`;
     this.low.setAttribute('viewBox', vbs);
     this.high.setAttribute('viewBox', vbs);

@@ -99,6 +99,7 @@ class TraceSession {
       rand: rng(hash(glyph.id)),
       demo,
     };
+    stage.setFit(this.strokes.flatMap((p) => p.pts));
     theme.decor(this.ctx);
     this.drawGhost();
     this.finger = s('circle', { r: 5, fill: '#ffffff', opacity: 0, class: 'finger' });

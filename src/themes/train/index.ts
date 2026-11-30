@@ -313,7 +313,9 @@ class TrainReward implements RewardRun {
     const p = this.loop.strokes[seg.stroke];
     for (const side of [1, -1]) {
       const pts = offsetPolyline(p, side * 8.6, l0, l1);
-      if (!pts.every((q, i) => i % 3 || clearOfLetter(ctx, q, 6.5))) continue;
+      const vb = ctx.stage.vb;
+      const inView = (q: Pt) => q.x > vb.x + 4 && q.x < vb.x + vb.w - 4 && q.y > vb.y + 4 && q.y < vb.y + vb.h - 4;
+      if (!pts.every((q, i) => i % 3 || (clearOfLetter(ctx, q, 6.5) && inView(q)))) continue;
       this.stationS = seg.s0 + l1;
       const edge = offsetPolyline(p, side * 6.2, l0, l1);
       const g = s('g', { opacity: 0 });
