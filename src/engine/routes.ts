@@ -1,108 +1,99 @@
-import { type Pt, type SampledPath, dist, pointAt, angleAt, resample } from './geometry';
+import { type Pt, type SampledPath, dist, pointAt, angleAt } from './geometry';
 
 /**
  * The reward replays the child's tracing: vehicles run every stroke in the order and direction it
- * was traced. Between the end of a stroke and the start of the next one they jump through the air
- * along a smooth arc, and after the last stroke they jump back to the first: an endless loop.
+ * was traced. Nothing travels between strokes: at the end of a stroke the vehicle disappears into
+ * the end point, and it comes back out of the start dot of the next stroke, exactly like the child
+ * lifting the finger and putting it down on the next red dot. After the last stroke it starts again.
+ *
+ * The loop is a 1-D track: strokes laid end to end, separated by invisible "gap" segments (where the
+ * vehicle is hidden). Strokes that touch (the two bowls of B) follow each other without a gap.
  */
 export interface LoopSegment {
-  kind: 'stroke' | 'air';
+  kind: 'stroke' | 'gap';
   /** stroke index for 'stroke' segments */
   stroke: number;
-  /** arc-length range on the loop path */
+  /** range on the loop */
   s0: number;
   s1: number;
 }
 
 export interface TraceLoop {
-  path: SampledPath;
+  strokes: SampledPath[];
   segments: LoopSegment[];
+  length: number;
 }
 
-/** Gaps shorter than this are bridged on the ground (strokes that touch, like the bowls of B). */
+/** Strokes closer than this are chained without disappearing (B: top bowl ends where the bottom one starts). */
 const TOUCH = 2.5;
 
-export function buildTraceLoop(strokes: SampledPath[], step = 0.5): TraceLoop {
-  const raw: Pt[] = [];
-  const cum: number[] = [];
+export function buildTraceLoop(strokes: SampledPath[], gap = 50): TraceLoop {
   const segments: LoopSegment[] = [];
-  const push = (p: Pt) => {
-    const last = raw[raw.length - 1];
-    if (last && dist(last, p) < 1e-6) return;
-    cum.push(last ? cum[cum.length - 1] + dist(last, p) : 0);
-    raw.push(p);
-  };
-  const here = () => (cum.length ? cum[cum.length - 1] : 0);
-  // centre of the letter (mean of all stroke samples), used to bow jumps outward
-  const all = strokes.flatMap((p) => p.pts);
-  const centre = { x: all.reduce((t, p) => t + p.x, 0) / all.length, y: all.reduce((t, p) => t + p.y, 0) / all.length };
-
+  let s = 0;
   strokes.forEach((path, i) => {
-    const s0 = here();
-    for (const p of path.pts) push(p);
-    segments.push({ kind: 'stroke', stroke: i, s0, s1: here() });
+    segments.push({ kind: 'stroke', stroke: i, s0: s, s1: s + path.length });
+    s += path.length;
     const next = strokes[(i + 1) % strokes.length];
-    const a = path.pts[path.pts.length - 1];
-    const b = next.pts[0];
-    if (dist(a, b) < TOUCH) return;
-    const s0Air = here();
-    for (const p of airArc(path, next, centre)) push(p);
-    segments.push({ kind: 'air', stroke: -1, s0: s0Air, s1: here() });
+    if (dist(path.pts[path.pts.length - 1], next.pts[0]) < TOUCH) return;
+    segments.push({ kind: 'gap', stroke: -1, s0: s, s1: s + gap });
+    s += gap;
   });
-  return { path: resample(raw, step, 'loop'), segments };
+  return { strokes, segments, length: s };
+}
+
+const wrap = (x: number, L: number) => ((x % L) + L) % L;
+
+export function segmentIndexAt(loop: TraceLoop, s: number): number {
+  const x = wrap(s, loop.length);
+  const i = loop.segments.findIndex((g) => x >= g.s0 && x < g.s1);
+  return i < 0 ? loop.segments.length - 1 : i;
+}
+
+const prevSeg = (loop: TraceLoop, i: number) => loop.segments[(i - 1 + loop.segments.length) % loop.segments.length];
+const nextSeg = (loop: TraceLoop, i: number) => loop.segments[(i + 1) % loop.segments.length];
+
+/**
+ * Point on the loop. Inside a gap, the point stays pinned to the nearest portal (end of the
+ * previous stroke, or start of the next one).
+ */
+export function loopPoint(loop: TraceLoop, s: number): Pt {
+  const x = wrap(s, loop.length);
+  const i = segmentIndexAt(loop, x);
+  const g = loop.segments[i];
+  if (g.kind === 'stroke') return pointAt(loop.strokes[g.stroke], x - g.s0);
+  const before = prevSeg(loop, i);
+  const after = nextSeg(loop, i);
+  return x - g.s0 < g.s1 - x ? pointAt(loop.strokes[before.stroke], loop.strokes[before.stroke].length) : pointAt(loop.strokes[after.stroke], 0);
+}
+
+/** Direction of travel (radians) at s; inside a gap, the direction at the nearest portal. */
+export function loopAngle(loop: TraceLoop, s: number): number {
+  const x = wrap(s, loop.length);
+  const i = segmentIndexAt(loop, x);
+  const g = loop.segments[i];
+  if (g.kind === 'stroke') return angleAt(loop.strokes[g.stroke], x - g.s0, 1.5);
+  const before = prevSeg(loop, i);
+  const after = nextSeg(loop, i);
+  const pb = loop.strokes[before.stroke];
+  return x - g.s0 < g.s1 - x ? angleAt(pb, pb.length, 1.5) : angleAt(loop.strokes[after.stroke], 0, 1.5);
 }
 
 /**
- * Jump arc from the end of `from` to the start of `to`. It bows outward, away from the letter's
- * centre, so it never looks like the train is running a stroke backwards.
+ * Visible size (0…1) of a vehicle whose centre is at s and whose half-length is `half`:
+ * it shrinks into the end point of a stroke and grows out of the start dot of the next one.
  */
-function airArc(from: SampledPath, to: SampledPath, centre: Pt): Pt[] {
-  const a = pointAt(from, from.length);
-  const b = pointAt(to, 0);
-  const d = dist(a, b);
-  const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-  let nx = -(b.y - a.y) / d;
-  let ny = (b.x - a.x) / d;
-  if ((mid.x - centre.x) * nx + (mid.y - centre.y) * ny < 0) {
-    nx = -nx;
-    ny = -ny;
+export function portalScale(loop: TraceLoop, s: number, half: number): number {
+  const x = wrap(s, loop.length);
+  const i = segmentIndexAt(loop, x);
+  const g = loop.segments[i];
+  const ramp = (v: number) => Math.max(0, Math.min(1, v / (2 * half)));
+  if (g.kind === 'gap') {
+    if (x - g.s0 < half) return ramp(g.s0 + half - x);
+    if (g.s1 - x < half) return ramp(x - (g.s1 - half));
+    return 0;
   }
-  const h = Math.max(16, d * 0.42);
-  // leave a little along the stroke's own direction, then swing out and come back in
-  const ta = angleAt(from, from.length, 1.5);
-  const tb = angleAt(to, 0, 1.5);
-  const k = Math.min(10, d * 0.15);
-  const p1 = { x: a.x + nx * h + Math.cos(ta) * k, y: a.y + ny * h + Math.sin(ta) * k };
-  const p2 = { x: b.x + nx * h - Math.cos(tb) * k, y: b.y + ny * h - Math.sin(tb) * k };
-  const n = Math.max(8, Math.ceil(d / 0.5));
-  const out: Pt[] = [];
-  for (let i = 1; i < n; i++) {
-    const t = i / n;
-    const u = 1 - t;
-    out.push({
-      x: u * u * u * a.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * b.x,
-      y: u * u * u * a.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * b.y,
-    });
-  }
-  return out;
-}
-
-/** Height above the ground (0…1) at arc length s of the loop: a smooth hump over each air segment. */
-export function altitudeAt(loop: TraceLoop, s: number): number {
-  const L = loop.path.length;
-  const x = ((s % L) + L) % L;
-  for (const seg of loop.segments) {
-    if (seg.kind !== 'air' || x < seg.s0 || x > seg.s1) continue;
-    const len = seg.s1 - seg.s0;
-    const t = (x - seg.s0) / len;
-    return Math.sin(Math.PI * t) * Math.min(1, Math.max(0.45, len / 70));
-  }
-  return 0;
-}
-
-/** Segment containing arc length s (wrapped). */
-export function segmentAt(loop: TraceLoop, s: number): LoopSegment {
-  const L = loop.path.length;
-  const x = ((s % L) + L) % L;
-  return loop.segments.find((g) => x >= g.s0 && x <= g.s1) ?? loop.segments[0];
+  let k = 1;
+  if (nextSeg(loop, i).kind === 'gap' && x > g.s1 - half) k = Math.min(k, ramp(g.s1 + half - x));
+  if (prevSeg(loop, i).kind === 'gap' && x < g.s0 + half) k = Math.min(k, ramp(x - (g.s0 - half)));
+  return k;
 }

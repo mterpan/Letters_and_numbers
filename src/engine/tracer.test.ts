@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { samplePath, pointAt, concatPaths } from './geometry';
 import { StrokeTracer, defaultTracerOptions } from './tracer';
-import { buildTraceLoop, altitudeAt } from './routes';
+import { buildTraceLoop, loopPoint, portalScale } from './routes';
 import { GLYPHS } from '../letters';
 
 const line = () => samplePath('M10 50 L90 50');
@@ -119,37 +119,38 @@ describe('StrokeTracer', () => {
 });
 
 describe('trace loop (reward path)', () => {
-  const loopOf = (id: string) => buildTraceLoop(GLYPHS.find((g) => g.id === id)!.strokes.map((s) => samplePath(s.d)));
+  const loopOf = (id: string) => buildTraceLoop(GLYPHS.find((g) => g.id === id)!.strokes.map((s) => samplePath(s.d)), 50);
+  const kinds = (id: string) => loopOf(id).segments.map((s) => (s.kind === 'gap' ? 'gap' : s.stroke));
 
-  it('replays A stroke by stroke, in tracing order and direction, with air jumps between', () => {
+  it('replays A stroke by stroke, in tracing order and direction, with hidden gaps between', () => {
+    expect(kinds('A')).toEqual([0, 'gap', 1, 'gap', 2, 'gap']);
     const loop = loopOf('A');
-    expect(loop.segments.map((s) => (s.kind === 'air' ? 'air' : s.stroke))).toEqual([0, 'air', 1, 'air', 2, 'air']);
-    // starts at the start dot of stroke 1 (apex), going down-left
-    expect(pointAt(loop.path, 0)).toEqual({ x: 50, y: 8 });
-    const s1 = loop.segments[0];
-    const end1 = pointAt(loop.path, s1.s1);
-    expect(end1.x).toBeCloseTo(15, 0);
-    expect(end1.y).toBeCloseTo(92, 0);
-    // the bar is run from left to right
+    expect(loopPoint(loop, 0)).toEqual({ x: 50, y: 8 }); // start dot of stroke 1 (apex)
     const bar = loop.segments[4];
-    expect(pointAt(loop.path, bar.s0 + 1).x).toBeLessThan(pointAt(loop.path, bar.s1 - 1).x);
+    expect(loopPoint(loop, bar.s0 + 1).x).toBeLessThan(loopPoint(loop, bar.s1 - 1).x); // bar left → right
   });
 
-  it('is on the ground on strokes and airborne between them', () => {
+  it('never moves between strokes: inside a gap the point stays on a portal', () => {
     const loop = loopOf('A');
-    const air = loop.segments[1];
-    expect(altitudeAt(loop, (loop.segments[0].s0 + loop.segments[0].s1) / 2)).toBe(0);
-    expect(altitudeAt(loop, (air.s0 + air.s1) / 2)).toBeGreaterThan(0.5);
+    const gap = loop.segments[1];
+    expect(loopPoint(loop, gap.s0 + 5).x).toBeCloseTo(15, 0); // still at the end of stroke 1
+    expect(loopPoint(loop, gap.s1 - 5)).toEqual({ x: 50, y: 8 }); // already at the start of stroke 2
   });
 
-  it('chains touching strokes on the ground (B bowls)', () => {
-    const loop = loopOf('B');
-    expect(loop.segments.map((s) => (s.kind === 'air' ? 'air' : s.stroke))).toEqual([0, 'air', 1, 2, 'air']);
+  it('hides vehicles in gaps and grows them out of the start dot', () => {
+    const loop = loopOf('A');
+    const gap = loop.segments[1];
+    expect(portalScale(loop, (gap.s0 + gap.s1) / 2, 5)).toBe(0);
+    expect(portalScale(loop, 40, 5)).toBe(1);
+    expect(portalScale(loop, 0, 5)).toBeCloseTo(0.5, 5); // centre on the start dot: half out
   });
 
-  it('jumps from the end of C back to its start', () => {
-    const loop = loopOf('C');
-    expect(loop.segments.map((s) => s.kind)).toEqual(['stroke', 'air']);
-    expect(pointAt(loop.path, 0).x).toBeCloseTo(80, 1);
+  it('chains touching strokes without disappearing (B bowls)', () => {
+    expect(kinds('B')).toEqual([0, 'gap', 1, 2, 'gap']);
+  });
+
+  it('runs C in its tracing direction then starts again', () => {
+    expect(kinds('C')).toEqual([0, 'gap']);
+    expect(loopPoint(loopOf('C'), 0).x).toBeCloseTo(80, 1);
   });
 });

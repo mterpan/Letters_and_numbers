@@ -2,10 +2,11 @@
  * TRAIN theme.
  *  transform : ballast unrolls along each stroke, sleepers drop in one by one, rails slide on top.
  *  reward    : a steam train (loco + tender + 3 articulated wagons) replays the child's tracing:
- *              it lands on the first start dot, runs each stroke in order and direction, and jumps
- *              through the air from the end of one stroke to the start of the next. Slows in tight
- *              turns, puffs smoke in rhythm. Finale (end of the last stroke): fireworks + confetti,
- *              then a slower ambient loop with a station stop.
+ *              it comes out of the red start dot of the first stroke, runs each stroke in order and
+ *              direction, dives into the end star, and comes back out of the next red dot (like the
+ *              finger being lifted and put down again). Slows in tight turns, puffs smoke in rhythm.
+ *              Finale (end of the last stroke): fireworks + confetti, then a slower ambient loop
+ *              with a station stop.
  *  taps      : train whistles and speeds up; travellers hop; trees shake.
  */
 import { P, FESTIVE } from '../../theme';
@@ -15,7 +16,7 @@ import { easeInOutCubic, easeInOutSine, easeOutBack, easeOutCubic, damp } from '
 import { sfx } from '../../audio';
 import { starBurst } from '../../fx/particles';
 import type { ThemeCtx, ThemeModule, RewardRun } from '../types';
-import { type TraceLoop, altitudeAt } from '../../engine/routes';
+import { type TraceLoop, type LoopSegment, buildTraceLoop, loopPoint, loopAngle, portalScale, segmentIndexAt } from '../../engine/routes';
 import { countrysideDecor, clearOfLetter, popIn } from '../decor';
 import { drawLoco, drawWagon, drawPerson, carShadow, type CarParts } from './drawings';
 
@@ -168,7 +169,8 @@ function dropSleeper(ctx: ThemeCtx, sl: Sleeper) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// The train replays the tracing: every stroke in order and direction, jumping between strokes
+// The train replays the tracing: every stroke in order and direction. Between strokes it dives
+// into the end star and comes back out of the next red start dot (like lifting the finger).
 // ---------------------------------------------------------------------------------------------
 
 interface Car {
@@ -178,28 +180,22 @@ interface Car {
   offset: number;
   x: number;
   y: number;
-  airborne: boolean;
-  /** still waiting above the start dot (first lap only) */
-  hidden: boolean;
-  /** 1 → 0 while the car drops onto the start dot */
-  dropT: number;
+  scale: number;
 }
 
-const wrap = (x: number, L: number) => ((x % L) + L) % L;
-
-/** Slow-down factor per sample: tight turns on the ground → slower; jumps → faster. */
-function speedProfile(loop: TraceLoop): Float32Array {
-  const p = loop.path;
-  const L = p.length;
-  const out = new Float32Array(p.pts.length);
-  for (let i = 0; i < p.pts.length; i++) {
-    const sPos = i * p.step;
-    if (altitudeAt(loop, sPos) > 0) {
-      out[i] = 1.7;
+/** Speed factor per loop position: tight turns → slower; hidden gaps → quick. */
+function speedProfile(loop: TraceLoop, step = 0.5): Float32Array {
+  const n = Math.ceil(loop.length / step) + 1;
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const sPos = i * step;
+    const seg = loop.segments[segmentIndexAt(loop, sPos)];
+    if (seg.kind === 'gap') {
+      out[i] = 2.2;
       continue;
     }
-    const a1 = angleAt(p, wrap(sPos - 5, L), 1);
-    const a2 = angleAt(p, wrap(sPos + 5, L), 1);
+    const a1 = loopAngle(loop, Math.max(seg.s0, sPos - 5));
+    const a2 = loopAngle(loop, Math.min(seg.s1 - 0.01, sPos + 5));
     let d = Math.abs(a2 - a1);
     if (d > Math.PI) d = 2 * Math.PI - d;
     out[i] = Math.max(0.32, 1 - d * 0.42);
@@ -207,12 +203,14 @@ function speedProfile(loop: TraceLoop): Float32Array {
   return out;
 }
 
+const wrapS = (x: number, L: number) => ((x % L) + L) % L;
+
 class TrainReward implements RewardRun {
   private cars: Car[] = [];
-  private loop: TraceLoop;
-  private L: number;
-  private prof: Float32Array;
-  private odo = 0; // distance travelled by the loco front since the start dot
+  private loop!: TraceLoop;
+  private L = 0;
+  private prof!: Float32Array;
+  private odo = 0; // position of the loco front on the loop (0 = start dot of stroke 1)
   private v = 0;
   private vmax: number;
   private boost = 0;
@@ -220,23 +218,25 @@ class TrainReward implements RewardRun {
   private nextStop: number | null = null;
   private stationS: number | null = null;
   private trainLen = 0;
-  /** odometer value at which the loco reaches the end of the last stroke (first lap) */
-  private finaleAt: number;
+  private finaleAt = 0;
   private finaleDone = false;
   private chuffAcc = 0;
   private started = false;
   private people: SVGGElement[] = [];
+  /** red start dots / end stars shown at stroke boundaries where the train disappears */
+  private portals: Array<{ el: SVGGElement; seg: number; kind: 'start' | 'end'; shown: boolean }> = [];
 
   constructor(private ctx: ThemeCtx) {
-    this.loop = ctx.loop;
-    this.L = this.loop.path.length;
-    this.prof = speedProfile(this.loop);
-    const strokeLen = this.loop.segments.filter((g) => g.kind === 'stroke').reduce((a, g) => a + g.s1 - g.s0, 0);
-    // longer letters get a faster train so the first lap stays lively
-    this.vmax = Math.max(54, Math.min(80, strokeLen / 3.5));
-    const lastStroke = [...this.loop.segments].reverse().find((g) => g.kind === 'stroke')!;
-    this.finaleAt = lastStroke.s1;
     this.buildTrain();
+    // the hidden gap is long enough for the whole train to vanish, plus a short pause
+    this.loop = buildTraceLoop(ctx.strokes, this.trainLen + 28);
+    this.L = this.loop.length;
+    this.prof = speedProfile(this.loop);
+    const strokeLen = ctx.strokes.reduce((a, p) => a + p.length, 0);
+    this.vmax = Math.max(50, Math.min(76, strokeLen / 3.6));
+    const lastStroke = [...this.loop.segments].reverse().find((g) => g.kind === 'stroke')!;
+    this.finaleAt = lastStroke.s1 + 4;
+    this.buildPortals();
     this.findStation();
     this.layout();
     void this.intro();
@@ -255,45 +255,74 @@ class TrainReward implements RewardRun {
       const shadow = carShadow(c);
       layers.shadows.appendChild(shadow);
       layers.actors.appendChild(c.g);
-      c.g.style.opacity = '0';
-      shadow.style.opacity = '0';
-      this.cars.push({ parts: c, shadow, offset: off, x: 0, y: 0, airborne: false, hidden: i > 0, dropT: 0 });
+      this.cars.push({ parts: c, shadow, offset: off, x: 0, y: 0, scale: 0 });
     });
     this.trainLen = off + parts[parts.length - 1].length / 2;
   }
 
-  /** Station on the calmest stretch of the longest stroke the whole train fits on. */
-  private findStation() {
-    const p = this.loop.path;
-    const need = this.trainLen + 2;
-    let best: { sPos: number; score: number } | null = null;
-    for (const seg of this.loop.segments) {
-      if (seg.kind !== 'stroke' || seg.s1 - seg.s0 < need + 6) continue;
-      for (let sPos = seg.s0 + need; sPos <= seg.s1 - 4; sPos += 2) {
-        let worst = 1;
-        for (let k = sPos - need; k <= sPos; k += 2) worst = Math.min(worst, this.prof[Math.round(k / p.step)]);
-        const score = worst + (seg.s1 - seg.s0) * 0.001;
-        if (!best || score > best.score) best = { sPos, score };
+  /** Same markers as during tracing: red dot where a stroke starts, star where it ends. */
+  private buildPortals() {
+    const segs = this.loop.segments;
+    segs.forEach((g, i) => {
+      if (g.kind !== 'stroke') return;
+      const path = this.loop.strokes[g.stroke];
+      const prev = segs[(i - 1 + segs.length) % segs.length];
+      const next = segs[(i + 1) % segs.length];
+      if (prev.kind === 'gap') {
+        const p = pointAt(path, 0);
+        const dot = s('g', { opacity: 0 });
+        const inner = s('g', { class: 'start-dot' });
+        inner.appendChild(s('circle', { r: 6.5, fill: '#ff5a5f', opacity: 0.35, class: 'pulse' }));
+        inner.appendChild(s('circle', { r: 4.6, fill: '#ff5a5f', stroke: '#ffffff', 'stroke-width': 1.3 }));
+        inner.appendChild(s('circle', { cx: -1.3, cy: -1.4, r: 1.1, fill: '#ffffff', opacity: 0.7 }));
+        dot.appendChild(inner);
+        dot.setAttribute('transform', `translate(${p.x} ${p.y})`);
+        this.ctx.stage.layers.track.appendChild(dot);
+        this.portals.push({ el: dot, seg: i, kind: 'start', shown: false });
       }
-    }
-    if (best) this.buildStation(best.sPos - need, best.sPos);
+      if (next.kind === 'gap') {
+        const p = pointAt(path, path.length);
+        const star = s('g', { opacity: 0, transform: `translate(${p.x} ${p.y})` });
+        star.appendChild(s('path', { d: starPath(4.4), fill: P.yellow, stroke: P.orange, 'stroke-width': 0.7, 'stroke-linejoin': 'round' }));
+        star.appendChild(s('path', { d: starPath(1.6), fill: '#fff6c2', transform: 'translate(-0.8 -0.9)' }));
+        this.ctx.stage.layers.track.appendChild(star);
+        this.portals.push({ el: star, seg: i, kind: 'end', shown: false });
+      }
+    });
   }
 
-  private buildStation(s0: number, s1: number) {
+  /** Station on the calmest stretch of the longest stroke the whole train fits on. */
+  private findStation() {
+    const need = this.trainLen + 2;
+    let best: { seg: LoopSegment; local: number; score: number } | null = null;
+    for (const seg of this.loop.segments) {
+      if (seg.kind !== 'stroke') continue;
+      const len = seg.s1 - seg.s0;
+      for (let local = need + 6; local <= len - 10; local += 2) {
+        let worst = 1;
+        for (let k = local - need; k <= local; k += 2) worst = Math.min(worst, this.prof[Math.round((seg.s0 + k) / 0.5)]);
+        const score = worst + len * 0.001;
+        if (!best || score > best.score) best = { seg, local, score };
+      }
+    }
+    if (best) this.buildStation(best.seg, best.local - need, best.local);
+  }
+
+  private buildStation(seg: LoopSegment, l0: number, l1: number) {
     const ctx = this.ctx;
-    const p = this.loop.path;
+    const p = this.loop.strokes[seg.stroke];
     for (const side of [1, -1]) {
-      const pts = offsetPolyline(p, side * 8.6, s0, s1);
+      const pts = offsetPolyline(p, side * 8.6, l0, l1);
       if (!pts.every((q, i) => i % 3 || clearOfLetter(ctx, q, 6.5))) continue;
-      this.stationS = s1;
-      const edge = offsetPolyline(p, side * 6.2, s0, s1);
+      this.stationS = seg.s0 + l1;
+      const edge = offsetPolyline(p, side * 6.2, l0, l1);
       const g = s('g', { opacity: 0 });
       g.appendChild(s('path', { d: polyToD(pts), fill: 'none', stroke: P.shadow, 'stroke-width': 5.8, 'stroke-linecap': 'round', transform: 'translate(0.6 0.8)' }));
       g.appendChild(s('path', { d: polyToD(pts), fill: 'none', stroke: '#efe4d2', 'stroke-width': 5.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
       g.appendChild(s('path', { d: polyToD(edge), fill: 'none', stroke: P.yellow, 'stroke-width': 0.6, 'stroke-dasharray': '1.6 1', 'stroke-linecap': 'round' }));
-      ctx.stage.layers.track.appendChild(g);
+      ctx.stage.layers.track.insertBefore(g, ctx.stage.layers.track.firstChild);
       void ctx.scope.tween(0.4, (k) => g.setAttribute('opacity', String(k)));
-      const mid = (s0 + s1) / 2;
+      const mid = (l0 + l1) / 2;
       const c = pointAt(p, mid);
       const a = angleAt(p, mid, 3);
       const roof = s('g');
@@ -305,7 +334,7 @@ class TrainReward implements RewardRun {
       roof.appendChild(s('path', { d: 'M0 -1.2 L0 -1.8 M0 -1.2 L0.45 -1.2', stroke: P.ink, 'stroke-width': 0.18, 'stroke-linecap': 'round' }));
       ctx.stage.layers.overhead.appendChild(roof);
       void popIn(ctx, roof, c.x - Math.sin(a) * side * 9.4, c.y + Math.cos(a) * side * 9.4, deg(a), 0.15);
-      [s0 + 4, s1 - 6].forEach((sp, i) => {
+      [l0 + 4, l1 - 6].forEach((sp, i) => {
         const q = pointAt(p, sp);
         const qa = angleAt(p, sp, 3);
         const person = drawPerson(i ? P.purple : P.blue, i ? P.trunk : P.ink);
@@ -322,37 +351,19 @@ class TrainReward implements RewardRun {
     }
   }
 
-  /** The train drops onto the start dot of the first stroke, like the child's finger. */
   private async intro() {
-    const ctx = this.ctx;
-    await ctx.scope.wait(0.15);
-    sfx.whoosh();
-    await ctx.scope.tween(0.55, (k) => {
-      for (const c of this.cars) {
-        c.parts.g.style.opacity = '1';
-        c.shadow.style.opacity = String(k);
-      }
-      this.drop = 1 - k;
-      this.layout();
-    }, easeOutBack);
-    this.drop = 0;
-    // landing dust + whistle
-    for (let i = 0; i < 4; i++) this.dust(this.cars[0].x, this.cars[0].y);
-    sfx.rumble();
-    await ctx.scope.wait(0.2);
+    await this.ctx.scope.wait(0.35);
     sfx.whistle(true);
+    await this.ctx.scope.wait(0.25);
     this.started = true;
   }
-
-  private drop = 1;
 
   // --- per-frame -----------------------------------------------------------------------------
 
   private update(dt: number, t: number) {
-    const p = this.loop.path;
     let target = this.started ? this.vmax : 0;
-    const ahead = wrap(this.odo + 6, this.L);
-    target *= this.prof[Math.min(this.prof.length - 1, Math.round(ahead / p.step))];
+    const ahead = wrapS(this.odo + 6, this.L);
+    target *= this.prof[Math.min(this.prof.length - 1, Math.round(ahead / 0.5))];
     if (this.boost > 0) {
       this.boost -= dt;
       target *= 1.8;
@@ -367,12 +378,11 @@ class TrainReward implements RewardRun {
       if (d <= 0.05 + this.v * dt) this.arrive();
     }
     const prevV = this.v;
-    if (this.stopTimer <= 0) this.v = damp(this.v, target, target > this.v ? 2.2 : 4, dt);
+    if (this.stopTimer <= 0) this.v = damp(this.v, target, target > this.v ? 2.4 : 4, dt);
     const accel = (this.v - prevV) / Math.max(dt, 1e-3);
     this.odo += this.v * dt;
 
     if (!this.finaleDone && this.odo >= this.finaleAt) this.finale();
-    // after the finale, stop at the station once per lap
     if (this.finaleDone && this.stationS !== null && this.nextStop === null && this.stopTimer <= 0) {
       const lap = Math.floor((this.odo - this.stationS) / this.L) + 1;
       const at = lap * this.L + this.stationS;
@@ -380,24 +390,20 @@ class TrainReward implements RewardRun {
     }
 
     const loco = this.cars[0];
-    // smoke & "tchou" in rhythm with distance (on the ground); stars trail while flying
     this.chuffAcc += this.v * dt;
     if (this.chuffAcc >= 7) {
       this.chuffAcc -= 7;
-      if (!loco.airborne) {
+      if (loco.scale > 0.5) {
         sfx.chuff(this.finaleDone ? 0.55 : 0.9);
         loco.parts.body.animate([{ transform: 'scale(1.06, 0.96)' }, { transform: 'scale(1,1)' }], { duration: 160, easing: 'ease-out' });
+        this.chimneyPuff(1);
       }
-      this.chimneyPuff(loco.airborne ? 0.6 : 1);
-    } else if (this.v < 1 && Math.random() < dt * 2.5) {
+    } else if (this.v < 1 && loco.scale > 0.5 && Math.random() < dt * 2.5) {
       this.chimneyPuff(0.5);
-    }
-    if (loco.airborne && Math.random() < 0.6) {
-      const tail = this.cars[this.cars.length - 1];
-      this.ctx.stage.particles.emit({ x: tail.x, y: tail.y, vx: (Math.random() - 0.5) * 6, vy: (Math.random() - 0.5) * 6, maxLife: 0.9, size: 1.3, sizeEnd: 0.2, color: Math.random() < 0.5 ? P.yellow : '#ffffff', shape: 'star', vrot: 5 });
     }
 
     this.layout(accel, t);
+    this.updatePortals();
   }
 
   private layout(accel = 0, t = 0) {
@@ -405,65 +411,77 @@ class TrainReward implements RewardRun {
     for (let i = 0; i < this.cars.length; i++) {
       const c = this.cars[i];
       const center = this.odo - c.offset;
+      const half = c.parts.length / 2;
+      const scale = portalScale(this.loop, center, half);
       const b = c.parts.bogie;
-      const f = pointAt(this.loop.path, wrap(center + b, this.L));
-      const r = pointAt(this.loop.path, wrap(center - b, this.L));
+      const f = loopPoint(this.loop, center + b);
+      const r = loopPoint(this.loop, center - b);
       const x = (f.x + r.x) / 2;
       const y = (f.y + r.y) / 2;
-      const a = deg(Math.atan2(f.y - r.y, f.x - r.x));
-      // the very first lap starts at the start dot: cars behind the loco wait in the air, hidden
-      const notYet = center < -c.parts.length / 2 - 1;
-      if (c.hidden && !notYet) {
-        // each wagon drops from the sky onto the start dot as the train pulls forward
-        c.hidden = false;
-        c.dropT = 1;
-      }
-      if (c.dropT > 0) c.dropT = Math.max(0, c.dropT - 0.03);
-      const dropH = c.dropT > 0 ? 1.3 * (1 - easeOutBack(1 - c.dropT)) : 0;
-      // altitude: on the ground on strokes, a hump over each jump; plus the intro drop
-      const h = Math.max(0, (notYet ? 0 : altitudeAt(this.loop, center)) + (i === 0 ? this.drop * 1.4 : 0) + dropH);
-      const airborne = h > 0.04;
-      if (c.dropT > 0 && c.dropT < 0.04) this.land(c, i);
-      if (airborne !== c.airborne && this.started && !notYet && c.dropT === 0) {
-        if (!airborne) this.land(c, i);
-        else if (i === 0) this.takeOff();
-      }
-      c.airborne = airborne;
+      const a = dist(f, r) > 0.5 ? deg(Math.atan2(f.y - r.y, f.x - r.x)) : deg(loopAngle(this.loop, center));
+      // sparkle when a car dives into an end star or pops out of a start dot
+      if (this.started && (scale === 0) !== (c.scale === 0)) this.portalFx(c, i, scale > 0);
+      c.scale = scale;
       c.x = x;
       c.y = y;
-      c.parts.g.style.visibility = notYet ? 'hidden' : '';
-      c.shadow.style.visibility = notYet ? 'hidden' : '';
-      const sway = this.v > 2 && !airborne ? Math.sin(this.odo * 0.35 + i * 1.3) * 1.2 : 0;
-      const tilt = airborne ? Math.sin(t * 6 + i) * 3 : 0;
-      const sx = (1 + stretch * (1 + i * 0.15)) * (1 + h * 0.45);
-      const sy = (1 - stretch * 0.5) * (1 + h * 0.45);
-      place(c.parts.g, x, y, a + sway + tilt, sx, sy);
-      place(c.shadow, x + 0.9 + h * 9, y + 1.3 + h * 11, a + sway, 1 - h * 0.2, 1 - h * 0.2);
-      c.shadow.style.opacity = String(Math.max(0.35, 1 - h * 0.5) * (this.drop > 0 ? 1 - this.drop : 1));
-      const ph = ((this.odo * 1.6) % c.parts.wheelLen) - c.parts.wheelLen / 2;
-      for (const m of c.parts.wheelMarks) m.setAttribute('x', ph.toFixed(2));
-      c.parts.heads.forEach((hd, k) => hd.setAttribute('transform', `rotate(${(Math.sin(t * 0.9 + k * 2.1 + i) * 35).toFixed(1)})`));
+      const vis = scale > 0.001 ? '' : 'hidden';
+      c.parts.g.style.visibility = vis;
+      c.shadow.style.visibility = vis;
+      if (!vis) {
+        const sway = this.v > 2 ? Math.sin(this.odo * 0.35 + i * 1.3) * 1.2 : 0;
+        const k = easeOutBack(scale);
+        place(c.parts.g, x, y, a + sway, (1 + stretch * (1 + i * 0.15)) * k, (1 - stretch * 0.5) * k);
+        place(c.shadow, x + 0.9 * k, y + 1.3 * k, a + sway, k, k);
+        const ph = ((this.odo * 1.6) % c.parts.wheelLen) - c.parts.wheelLen / 2;
+        for (const m of c.parts.wheelMarks) m.setAttribute('x', ph.toFixed(2));
+        c.parts.heads.forEach((hd, kk) => hd.setAttribute('transform', `rotate(${(Math.sin(t * 0.9 + kk * 2.1 + i) * 35).toFixed(1)})`));
+      }
+    }
+  }
+
+  /** Red dot appears on the next stroke while the train is "lifted"; stars glow on the ends it dives into. */
+  private updatePortals() {
+    const locoCenter = this.odo - this.cars[0].offset;
+    const locoSeg = segmentIndexAt(this.loop, locoCenter);
+    const n = this.loop.segments.length;
+    for (const p of this.portals) {
+      let show: boolean;
+      if (p.kind === 'start') {
+        // visible from the moment the loco is gone (previous gap) until it has fully come out
+        const gapIdx = (p.seg - 1 + n) % n;
+        const seg = this.loop.segments[p.seg];
+        const local = wrapS(locoCenter - seg.s0, this.L);
+        show = locoSeg === gapIdx || local < this.cars[0].parts.length / 2 + 1;
+      } else {
+        // visible while some part of the train is on (or diving into) that stroke
+        const seg = this.loop.segments[p.seg];
+        const onIt = (c: number) => {
+          const x = wrapS(c, this.L);
+          return x >= seg.s0 && x < seg.s1 + this.trainLen;
+        };
+        show = this.cars.some((c) => c.scale > 0 && onIt(this.odo - c.offset));
+      }
+      if (show !== p.shown) {
+        p.shown = show;
+        const el = p.el;
+        const from = Number(el.getAttribute('opacity'));
+        void this.ctx.scope.tween(0.25, (k) => el.setAttribute('opacity', String(from + ((show ? 1 : 0) - from) * k)));
+      }
+    }
+  }
+
+  private portalFx(c: Car, i: number, appearing: boolean) {
+    const ps = this.ctx.stage.particles;
+    if (appearing) {
+      starBurst(ps, c.x, c.y, [P.white, P.yellowLight, '#ff8a8f'], i === 0 ? 10 : 5, 20);
+      if (i === 0) sfx.pop(1.2);
+    } else {
+      starBurst(ps, c.x, c.y, [P.yellow, P.orange, P.white], i === 0 ? 12 : 7, 26);
+      sfx.pop(0.8 + i * 0.08);
     }
   }
 
   // --- events --------------------------------------------------------------------------------
-
-  private takeOff() {
-    sfx.whoosh();
-    sfx.whistle(false);
-    this.cars.forEach((c, i) => c.parts.heads.forEach((h, k) => this.ctx.scope.later(0.1 + i * 0.08 + k * 0.05, () => this.hop(h.parentNode as SVGGElement, 0.5))));
-  }
-
-  private land(c: Car, i: number) {
-    for (let k = 0; k < 2; k++) this.dust(c.x, c.y);
-    c.parts.body.animate([{ transform: 'scale(1.1, 0.85)' }, { transform: 'scale(0.97, 1.04)' }, { transform: 'scale(1,1)' }], { duration: 300, easing: 'ease-out' });
-    if (i === 0) sfx.rumble();
-    else sfx.clack();
-  }
-
-  private dust(x: number, y: number) {
-    this.ctx.stage.particles.emit({ x: x + (Math.random() - 0.5) * 4, y: y + (Math.random() - 0.5) * 4, vx: (Math.random() - 0.5) * 18, vy: (Math.random() - 0.5) * 18, drag: 3.5, size: 0.9, sizeEnd: 3, maxLife: 0.7, color: P.sand, alpha: 0.7, shape: 'puff', front: false });
-  }
 
   private arrive() {
     this.odo = this.nextStop!;
@@ -528,8 +546,7 @@ class TrainReward implements RewardRun {
       color: FESTIVE[Math.floor(Math.random() * FESTIVE.length)],
       shape: 'confetti',
     }));
-    this.cars.forEach((c, i) => c.parts.heads.forEach((h, k) => ctx.scope.later(0.2 + i * 0.1 + k * 0.08, () => this.hop(h.parentNode as SVGGElement, 0.6))));
-    // sparkles racing along each stroke, in tracing order
+    // sparkles racing along each stroke, in tracing order and direction
     ctx.strokes.forEach((path, i) =>
       ctx.scope.later(i * 0.35, () => {
         void ctx.scope.tween(0.9, (k) => {
@@ -542,7 +559,7 @@ class TrainReward implements RewardRun {
 
   tap(q: Pt): boolean {
     for (const c of this.cars) {
-      if (dist(c, q) < 8) {
+      if (c.scale > 0.3 && dist(c, q) < 8) {
         this.toot();
         return true;
       }
@@ -596,8 +613,18 @@ class TrainReward implements RewardRun {
         color: Math.random() < 0.8 ? '#ffffff' : '#ece8f4',
         alpha: 0.6,
         shape: 'puff',
-        front: this.cars[0].airborne,
+        front: false,
       });
     }
   }
+}
+
+function starPath(r: number) {
+  let d = '';
+  for (let i = 0; i < 10; i++) {
+    const rr = i % 2 ? r * 0.45 : r;
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    d += `${i ? 'L' : 'M'}${(Math.cos(a) * rr).toFixed(2)} ${(Math.sin(a) * rr).toFixed(2)}`;
+  }
+  return d + 'Z';
 }
