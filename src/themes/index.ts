@@ -26,7 +26,7 @@ import { xylophoneTheme } from './xylophone';
 import { yoyoTheme } from './yoyo';
 import { zebreTheme } from './zebre';
 
-/** Theme registry. Themes not yet implemented fall back to Train so every letter stays playable. */
+/** Theme registry: one theme per letter (an unknown id falls back to Train). */
 const THEMES: Partial<Record<ThemeId, ThemeModule>> = {
   train: trainTheme,
   voiture: voitureTheme,
