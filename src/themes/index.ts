@@ -16,7 +16,7 @@ import { kayakTheme } from './kayak';
 import { lapinTheme } from './lapin';
 import { motoTheme } from './moto';
 import { neigeTheme } from './neige';
-import { oiseauTheme } from './oiseau';
+import { otarieTheme } from './otarie';
 import { quillesTheme } from './quilles';
 import { robotTheme } from './robot';
 import { serpentTheme } from './serpent';
@@ -45,7 +45,7 @@ const THEMES: Partial<Record<ThemeId, ThemeModule>> = {
   lapin: lapinTheme,
   moto: motoTheme,
   neige: neigeTheme,
-  oiseau: oiseauTheme,
+  otarie: otarieTheme,
   quilles: quillesTheme,
   robot: robotTheme,
   serpent: serpentTheme,

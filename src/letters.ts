@@ -23,6 +23,8 @@ export interface RewardWord {
   word: string;
   /** Illustration key (SVG drawing / Lottie file name). */
   picture: string;
+  /** optional pronunciation for the generated audio, as IPA in [[ ]] (when the default one is off) */
+  sayAs?: string;
 }
 
 /**
@@ -107,7 +109,7 @@ export const GLYPHS: GlyphDef[] = [
       { d: 'M24 8 L42 8 C72 8 84 28 84 50 C84 72 72 92 42 92 L24 92' }, // le ventre, du haut vers le bas
     ],
     word: { text: 'un dinosaure', word: 'dinosaure', picture: 'dinosaure' },
-    sound: { label: 'de', ipa: 'də', kind: 'short' },
+    sound: { label: 'de', ipa: 'dø', kind: 'short' }, // le « e » écrit ø : la voix produit un « de » plus net
   },
   {
     id: 'E',
@@ -241,14 +243,12 @@ export const GLYPHS: GlyphDef[] = [
     id: 'O',
     char: 'O',
     set: 'upper',
-    theme: 'oiseau',
+    theme: 'otarie',
     strokes: [
       { d: 'M50 8 C27 8 13 28 13 50 C13 72 27 92 50 92 C73 92 87 72 87 50 C87 28 73 8 50 8' }, // d'en haut, je tourne vers la gauche et je reviens en haut
     ],
-    word: { text: 'un oiseau', word: 'oiseau', picture: 'oiseau' },
-    // À ARBITRER : « oiseau » commence par le son composé « oi » (/wa/), pas par « o »
-    sound: { label: 'oi', ipa: 'wa', kind: 'vowel' },
-    altSound: { label: 'o', ipa: 'o', kind: 'vowel' },
+    word: { text: 'une otarie', word: 'otarie', picture: 'otarie' },
+    sound: { label: 'o', ipa: 'ɔ', kind: 'vowel' }, // « otarie » commence par un o ouvert, le son courant du O
   },
   {
     id: 'P',
@@ -366,7 +366,7 @@ export const GLYPHS: GlyphDef[] = [
       { d: 'M18 8 L50 50' }, // le bras gauche, jusqu'au milieu
       { d: 'M82 8 L50 50 L50 92' }, // le bras droit puis la jambe, d'un seul geste
     ],
-    word: { text: 'un yoyo', word: 'yoyo', picture: 'yoyo' },
+    word: { text: 'un yoyo', word: 'yoyo', picture: 'yoyo', sayAs: '[[ jojo ]]' },
     // « yoyo » commence par « y » (/j/, comme dans « yaourt »), le son courant « i » va dans altSound
     sound: { label: 'yyy', ipa: 'j', kind: 'hold' },
     altSound: { label: 'i', ipa: 'i', kind: 'vowel' },

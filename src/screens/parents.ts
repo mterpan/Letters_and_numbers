@@ -36,12 +36,17 @@ export function parentsScreen(root: HTMLElement) {
         <button class="close voice-test" style="margin-top:4px">Tester la voix</button>
       </section>
       <section>
+        <h2>Sons des lettres</h2>
+        <p class="hint">Écouter et contrôler les sons générés pour chaque lettre.</p>
+        <a class="close" href="sons-preview.html" style="display:block;text-align:center;text-decoration:none;margin-top:4px">Écouter les sons</a>
+      </section>
+      <section>
         <h2>Progression</h2>
         <button class="danger reset">Réinitialiser les étoiles</button>
       </section>
       <section>
         <h2>Crédits</h2>
-        <p class="hint">Illustrations, animations et sons créés pour cette application (SVG et Web Audio). Police Andika © SIL International, licence SIL Open Font License 1.1. Lecture des mots : voix française de l’appareil. Détails dans ASSETS.md du dépôt.</p>
+        <p class="hint">Illustrations, animations et sons créés pour cette application (SVG et Web Audio). Police Andika © SIL International, licence SIL Open Font License 1.1. Sons des lettres et des mots : synthèse vocale Piper, voix « fr_FR-siwis-medium » entraînée sur le corpus SIWIS (Université d’Édimbourg), licence CC BY 4.0. Détails dans ASSETS.md du dépôt.</p>
       </section>
       <button class="close">Fermer</button>
     </div>`;

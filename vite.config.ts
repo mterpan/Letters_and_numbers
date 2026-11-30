@@ -31,7 +31,9 @@ export default defineConfig({
       },
       workbox: {
         // everything the app needs is precached: it works fully offline after the first visit
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,json}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,json,mp3}'],
+        // the voice-comparison samples are only for the parents' preview page
+        globIgnores: ['assets/audio/voix/**'],
         cleanupOutdatedCaches: true,
         navigateFallback: 'index.html',
       },

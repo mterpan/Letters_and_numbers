@@ -366,6 +366,22 @@ zebre() {
     g.appendChild(s('path', { d: 'M-8 8 L-9 13 M6 8 L7 13 M-14 13 H12', stroke: P.ink, 'stroke-width': 1.4, 'stroke-linecap': 'round' }));
     return g;
   },
+
+  otarie() {
+    const g = s('g');
+    g.appendChild(s('ellipse', { cy: 16, rx: 20, ry: 3, fill: P.water, opacity: 0.6 }));
+    g.appendChild(s('path', { d: 'M-16 14 Q-20 10 -22 13 Q-20 16 -14 16 Z', fill: '#6e4f3d' }));
+    g.appendChild(s('path', { d: 'M-14 15 Q-12 2 0 -2 Q8 -6 8 -14 L14 -14 Q16 2 6 10 Q0 16 -14 15 Z', fill: '#8f6a52' }));
+    g.appendChild(s('path', { d: 'M-2 6 Q4 8 8 14 L2 15 Z', fill: '#6e4f3d' }));
+    g.appendChild(s('ellipse', { cx: 11, cy: -16, rx: 5.4, ry: 4.4, fill: '#8f6a52' }));
+    g.appendChild(s('ellipse', { cx: 16, cy: -15, rx: 2.4, ry: 1.8, fill: '#7a5a46' }));
+    g.appendChild(s('circle', { cx: 18, cy: -15.5, r: 0.8, fill: P.ink }));
+    g.appendChild(s('circle', { cx: 11.5, cy: -18, r: 0.9, fill: P.ink }));
+    for (const dy of [-1, 0.5]) g.appendChild(s('path', { d: `M16 ${-14.5 + dy} l4 ${dy * 1.2}`, stroke: P.cream, 'stroke-width': 0.3 }));
+    g.appendChild(s('circle', { cx: 17, cy: -24, r: 4, fill: P.white }));
+    for (let k = 0; k < 3; k++) g.appendChild(s('path', { d: `M17 -24 L${17 + Math.cos(k * 2.09) * 4} ${-24 + Math.sin(k * 2.09) * 4} A4 4 0 0 1 ${17 + Math.cos(k * 2.09 + 1.05) * 4} ${-24 + Math.sin(k * 2.09 + 1.05) * 4} Z`, fill: [P.red, P.yellow, P.blue][k] }));
+    return g;
+  },
 };
 
 export const customPicture = (id: ThemeId) => pics[id]?.();

@@ -1,0 +1,579 @@
+{
+ "voice": "fr_FR-siwis-medium",
+ "letters": [
+  {
+   "id": "A",
+   "word": "avion",
+   "label": "a",
+   "kind": "vowel",
+   "alt": null,
+   "durations": {
+    "son": 0.38,
+    "mot": 1.3,
+    "phrase": 2.51
+   },
+   "checks": {
+    "kept_ms": 379
+   },
+   "review": {
+    "son": "fidele",
+    "mot": "fidele",
+    "phrase": "fidele",
+    "note": "Voyelle propre."
+   }
+  },
+  {
+   "id": "B",
+   "word": "bateau",
+   "label": "be",
+   "kind": "short",
+   "alt": null,
+   "durations": {
+    "son": 0.13,
+    "mot": 1.01,
+    "phrase": 2.45
+   },
+   "checks": {
+    "vowel_kept_ms": 70,
+    "raw_vowel_ms": 209
+   },
+   "review": {
+    "son": "fidele",
+    "mot": "fidele",
+    "phrase": "fidele",
+    "note": "Attaque voisée puis « e » très court (70 ms)."
+   }
+  },
+  {
+   "id": "C",
+   "word": "camion",
+   "label": "ke",
+   "kind": "short",
+   "alt": null,
+   "durations": {
+    "son": 0.1,
+    "mot": 0.99,
+    "phrase": 2.34
+   },
+   "checks": {
+    "vowel_kept_ms": 70,
+    "raw_vowel_ms": 216
+   },
+   "review": {
+    "son": "fidele",
+    "mot": "fidele",
+    "phrase": "fidele",
+    "note": "Attaque nette puis « e » très court."
+   }
+  },
+  {
+   "id": "D",
+   "word": "dinosaure",
+   "label": "de",
+   "kind": "short",
+   "alt": null,
+   "durations": {
+    "son": 0.13,
+    "mot": 1.35,
+    "phrase": 2.57
+   },
+   "checks": {
+    "vowel_kept_ms": 70,
+    "raw_vowel_ms": 201
+   },
+   "review": {
+    "son": "probable",
+    "mot": "fidele",
+    "phrase": "fidele",
+    "note": "Le « e » est demandé comme « ø » : structure de « de » nette, mais à vérifier qu'on n'entend pas « deu »."
+   }
+  },
+  {
+   "id": "E",
+   "word": "escargot",
+   "label": "è",
+   "kind": "vowel",
+   "alt": "e",
+   "durations": {
+    "son": 0.37,
+    "mot": 1.51,
+    "phrase": 4.09
+   },
+   "checks": {
+    "kept_ms": 369
+   },
+   "review": {
+    "son": "fidele",
+    "mot": "fidele",
+    "phrase": "fidele",
+    "note": "Son « è » d'escargot ; en mode Grand : « e », et aussi « è »."
+   }
+  },
+  {
+   "id": "F",
+   "word": "fusée",
+   "label": "fff",
+   "kind": "hold",
+   "alt": null,
+   "durations": {
+    "son": 0.9,
+    "mot": 1.9,
+    "phrase": 3.07
+   },
+   "checks": {
+    "raw_run_ms": 319,
+    "method": "noise loop"
+   },
+   "review": {
+    "son": "fidele",
+    "mot": "fidele",
+    "phrase": "fidele",
+    "note": "Souffle « fff » propre, sans voyelle à la fin."
+   }
+  },
+  {
+   "id": "G",
+   "word": "grenouille",
+   "label": "gue",
+   "kind": "short",
+   "alt": null,
+   "durations": {
+    "son": 0.1,
+    "mot": 1.21,
+    "phrase": 2.58
+   },
+   "checks": {
+    "vowel_kept_ms": 70,
+    "raw_vowel_ms": 110
+   },
+   "review": {
+    "son": "fidele",
+    "mot": "fidele",
+    "phrase": "fidele",
+    "note": "« gue » bref (G dur)."
+   }
+  },
+  {
+   "id": "H",
+   "word": "hélicoptère",
+   "label": "(souffle)",
+   "kind": "breath",
+   "alt": null,
+   "durations": {
+    "son": 0.7,
+    "mot": 0.95,
+    "phrase": 3.33
+   },
+   "checks": {
+    "synthetic": true
+   },
+   "review": {
+    "son": "probable",
+    "mot": "fidele",
+    "phrase": "fidele",
+    "note": "Le souffle n'est pas une voix : c'est un petit « hhh » fabriqué. Dis-moi s'il te plaît."
+   }
+  },
+  {
+   "id": "I",
+   "word": "igloo",
+   "label": "i",
+   "kind": "vowel",
+   "alt": null,
+   "durations": {
+    "son": 0.38,
+    "mot": 1.37,
+    "phrase": 2.74
+   },
+   "checks": {
+    "kept_ms": 379
+   },
+   "review": {
+    "son": "fidele",
+    "mot": "fidele",
+    "phrase": "fidele",
+    "note": "Voyelle propre."
+   }
+  },
+  {
+   "id": "J",
+   "word": "jungle",
+   "label": "jjj",
+   "kind": "hold",
+   "alt": null,
+   "durations": {
+    "son": 0.7,
+    "mot": 1.72,
+    "phrase": 3.11
+   },
+   "checks": {
+    "raw_run_ms": 129,
+    "method": "steady window + time stretch",
+    "noise_ratio": 0.73
+   },
+   "review": {
+    "son": "probable",
+    "mot": "fidele",
+    "phrase": "fidele",
+    "note": "« jjj » tenu : bourdonnement + chuintement visibles, mais un « j » tenu est difficile pour une voix de synthèse."
+   }
+  },
+  {
+   "id": "K",
+   "word": "kayak",
+   "label": "ke",
+   "kind": "short",
+   "alt": null,
+   "durations": {
+    "son": 0.11,
+    "mot": 1.04,
+    "phrase": 2.43
+   },
+   "checks": {
+    "vowel_kept_ms": 70,
+    "raw_vowel_ms": 226
+   },
+   "review": {
+    "son": "fidele",
+    "mot": "fidele",
+    "phrase": "fidele",
+    "note": "« ke » bref."
+   }
+  },
+  {
+   "id": "L",
+   "word": "lapin",
+   "label": "lll",
+   "kind": "hold",
+   "alt": null,
+   "durations": {
+    "son": 0.74,
+    "mot": 1.66,
+    "phrase": 2.88
+   },
+   "checks": {
+    "raw_run_ms": 129,
+    "method": "steady window + time stretch",
+    "noise_ratio": 0.0
+   },
+   "review": {
+    "son": "probable",
+    "mot": "probable",
+    "phrase": "probable",
+    "note": "« lll » tenu : risque d'entendre « eul ». Whisper reconnaît « un lapin » mais pas « lapin » seul (souvent un défaut de Whisper sur un mot isolé)."
+   }
+  },
+  {
+   "id": "M",
+   "word": "moto",
+   "label": "mmm",
+   "kind": "hold",
+   "alt": null,
+   "durations": {
+    "son": 0.75,
+    "mot": 1.67,
+    "phrase": 3.01
+   },
+   "checks": {
+    "raw_run_ms": 129,
+    "method": "steady window + time stretch",
+    "noise_ratio": 0.0
+   },
+   "review": {
+    "son": "fidele",
+    "mot": "fidele",
+    "phrase": "fidele",
+    "note": "« mmm » tenu, bouche fermée, sans voyelle."
+   }
+  },
+  {
+   "id": "N",
+   "word": "neige",
+   "label": "nnn",
+   "kind": "hold",
+   "alt": null,
+   "durations": {
+    "son": 0.75,
+    "mot": 1.76,
+    "phrase": 3.09
+   },
+   "checks": {
+    "raw_run_ms": 129,
+    "method": "steady window + time stretch",
+    "noise_ratio": 0.0
+   },
+   "review": {
+    "son": "fidele",
+    "mot": "fidele",
+    "phrase": "fidele",
+    "note": "« nnn » tenu."
+   }
+  },
+  {
+   "id": "O",
+   "word": "otarie",
+   "label": "o",
+   "kind": "vowel",
+   "alt": null,
+   "durations": {
+    "son": 0.26,
+    "mot": 1.21,
+    "phrase": 2.47
+   },
+   "checks": {
+    "kept_ms": 259
+   },
+   "review": {
+    "son": "fidele",
+    "mot": "fidele",
+    "phrase": "fidele",
+    "note": "« o » ouvert d'otarie."
+   }
+  },
+  {
+   "id": "P",
+   "word": "papillon",
+   "label": "pe",
+   "kind": "short",
+   "alt": null,
+   "durations": {
+    "son": 0.09,
+    "mot": 1.03,
+    "phrase": 2.45
+   },
+   "checks": {
+    "vowel_kept_ms": 70,
+    "raw_vowel_ms": 219
+   },
+   "review": {
+    "son": "fidele",
+    "mot": "probable",
+    "phrase": "fidele",
+    "note": "« pe » bref. Whisper reconnaît « un papillon » mais se trompe sur « papillon » seul."
+   }
+  },
+  {
+   "id": "Q",
+   "word": "quilles",
+   "label": "ke",
+   "kind": "short",
+   "alt": null,
+   "durations": {
+    "son": 0.1,
+    "mot": 0.93,
+    "phrase": 2.5
+   },
+   "checks": {
+    "vowel_kept_ms": 70,
+    "raw_vowel_ms": 236
+   },
+   "review": {
+    "son": "fidele",
+    "mot": "douteux",
+    "phrase": "douteux",
+    "note": "« ke » bien ; le mot « quilles » (une seule syllabe, /kij/) n'est pas reconnu par Whisper : à écouter."
+   }
+  },
+  {
+   "id": "R",
+   "word": "robot",
+   "label": "rrr",
+   "kind": "hold",
+   "alt": null,
+   "durations": {
+    "son": 0.74,
+    "mot": 1.74,
+    "phrase": 2.93
+   },
+   "checks": {
+    "raw_run_ms": 129,
+    "method": "steady window + time stretch",
+    "noise_ratio": 0.0
+   },
+   "review": {
+    "son": "douteux",
+    "mot": "fidele",
+    "phrase": "fidele",
+    "note": "Un « rrr » tenu (r de gorge) est très difficile en synthèse : risque d'entendre « eu ». Bon candidat pour ta voix."
+   }
+  },
+  {
+   "id": "S",
+   "word": "serpent",
+   "label": "sss",
+   "kind": "hold",
+   "alt": null,
+   "durations": {
+    "son": 0.9,
+    "mot": 1.92,
+    "phrase": 3.11
+   },
+   "checks": {
+    "raw_run_ms": 309,
+    "method": "noise loop"
+   },
+   "review": {
+    "son": "fidele",
+    "mot": "fidele",
+    "phrase": "fidele",
+    "note": "Sifflement « sss » propre."
+   }
+  },
+  {
+   "id": "T",
+   "word": "train",
+   "label": "te",
+   "kind": "short",
+   "alt": null,
+   "durations": {
+    "son": 0.1,
+    "mot": 0.81,
+    "phrase": 2.26
+   },
+   "checks": {
+    "vowel_kept_ms": 70,
+    "raw_vowel_ms": 229
+   },
+   "review": {
+    "son": "fidele",
+    "mot": "fidele",
+    "phrase": "fidele",
+    "note": "« te » bref."
+   }
+  },
+  {
+   "id": "U",
+   "word": "usine",
+   "label": "u",
+   "kind": "vowel",
+   "alt": null,
+   "durations": {
+    "son": 0.34,
+    "mot": 1.34,
+    "phrase": 2.6
+   },
+   "checks": {
+    "kept_ms": 339
+   },
+   "review": {
+    "son": "fidele",
+    "mot": "fidele",
+    "phrase": "fidele",
+    "note": "Voyelle « u »."
+   }
+  },
+  {
+   "id": "V",
+   "word": "voiture",
+   "label": "vvv",
+   "kind": "hold",
+   "alt": null,
+   "durations": {
+    "son": 0.82,
+    "mot": 1.94,
+    "phrase": 3.2
+   },
+   "checks": {
+    "raw_run_ms": 129,
+    "method": "steady window + time stretch",
+    "noise_ratio": 0.0
+   },
+   "review": {
+    "son": "douteux",
+    "mot": "fidele",
+    "phrase": "fidele",
+    "note": "La voix ne produit pas le frottement du « v » : bourdonnement atténué + léger souffle ajouté. Bon candidat pour ta voix."
+   }
+  },
+  {
+   "id": "W",
+   "word": "wagonnet",
+   "label": "vvv",
+   "kind": "hold",
+   "alt": "oue",
+   "durations": {
+    "son": 0.82,
+    "mot": 1.78,
+    "phrase": 4.77
+   },
+   "checks": {
+    "raw_run_ms": 129,
+    "method": "steady window + time stretch",
+    "noise_ratio": 0.0
+   },
+   "review": {
+    "son": "douteux",
+    "mot": "fidele",
+    "phrase": "fidele",
+    "note": "Même « vvv » que le V (wagonnet se dit « vagonnet »)."
+   }
+  },
+  {
+   "id": "X",
+   "word": "xylophone",
+   "label": "kss",
+   "kind": "short",
+   "alt": null,
+   "durations": {
+    "son": 0.36,
+    "mot": 1.61,
+    "phrase": 3.24
+   },
+   "checks": {
+    "method": "k burst + s hiss"
+   },
+   "review": {
+    "son": "probable",
+    "mot": "fidele",
+    "phrase": "fidele",
+    "note": "« kss » assemblé : attaque d'un « k » + sifflement « s », sans voyelle entre les deux."
+   }
+  },
+  {
+   "id": "Y",
+   "word": "yoyo",
+   "label": "yyy",
+   "kind": "hold",
+   "alt": "i",
+   "durations": {
+    "son": 0.74,
+    "mot": 1.69,
+    "phrase": 4.35
+   },
+   "checks": {
+    "raw_run_ms": 129,
+    "method": "steady window + time stretch",
+    "noise_ratio": 0.01
+   },
+   "review": {
+    "son": "douteux",
+    "mot": "probable",
+    "phrase": "probable",
+    "note": "« yyy » tenu (/j/) : peut ressembler à « iii ». Prononciation de « yoyo » forcée en /jojo/."
+   }
+  },
+  {
+   "id": "Z",
+   "word": "zèbre",
+   "label": "zzz",
+   "kind": "hold",
+   "alt": null,
+   "durations": {
+    "son": 0.74,
+    "mot": 1.68,
+    "phrase": 3.12
+   },
+   "checks": {
+    "raw_run_ms": 129,
+    "method": "steady window + time stretch",
+    "noise_ratio": 0.69
+   },
+   "review": {
+    "son": "probable",
+    "mot": "fidele",
+    "phrase": "fidele",
+    "note": "« zzz » : bourdonnement + sifflement, sifflement plus marqué vers la fin."
+   }
+  }
+ ]
+}

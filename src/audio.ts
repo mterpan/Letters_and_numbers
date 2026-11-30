@@ -393,6 +393,13 @@ export const sfx = {
     tone(600, 0, 0.6, { type: 'sawtooth', slideTo: 900, vol: 0.04, vibrato: 40 });
     tone(800, 0.25, 0.5, { type: 'triangle', slideTo: 400, vol: 0.05, vibrato: 30 });
   },
+  /** sea lion bark "ouah ouah" */
+  bark() {
+    for (const at of [0, 0.22]) {
+      tone(330, at, 0.16, { type: 'sawtooth', slideTo: 210, vol: 0.06, attack: 0.01 });
+      noise(at, 0.12, { freq: 700, q: 1.5, vol: 0.06 });
+    }
+  },
   rumble() {
     noise(0, 0.5, { freq: 160, q: 0.7, vol: 0.18, type: 'lowpass' });
   },

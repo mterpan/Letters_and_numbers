@@ -12,7 +12,7 @@ Chaque thème porte le nom d'un mot qui commence par sa lettre. Ce mot est aussi
 
 | | | | |
 |---|---|---|---|
-| **A** Avion | **H** Hélicoptère | **O** Oiseau | **V** Voiture |
+| **A** Avion | **H** Hélicoptère | **O** Otarie | **V** Voiture |
 | **B** Bateau | **I** Igloo | **P** Papillon | **W** Wagonnet |
 | **C** Camion | **J** Jungle | **Q** Quilles | **X** Xylophone |
 | **D** Dinosaure | **K** Kayak | **R** Robot | **Y** Yoyo |
@@ -143,6 +143,17 @@ Chaque lettre se déclare dans `src/letters.ts`, dans une boîte de 100 × 100 (
 ```
 
 Le champ `set` (`upper` / `lower` / `digit`) est prévu pour ajouter les minuscules et les chiffres sans changer le moteur : il suffit de déclarer de nouvelles entrées et de les afficher sur l'accueil.
+
+### Régénérer les sons des lettres
+
+Les sons (« mmm », « mmm… moto », « La lettre M fait mmm, comme dans moto ») sont générés une fois avec **Piper** (synthèse vocale libre, hors ligne) à partir des champs `sound`, `altSound` et `word` de `src/letters.ts`, puis livrés dans `public/assets/audio/sons/` :
+
+```bash
+scripts/generate-sounds/run.sh                       # voix par défaut : fr_FR-siwis-medium
+scripts/generate-sounds/run.sh fr_FR-tom-medium      # avec une autre voix
+```
+
+Il faut Python 3, ffmpeg et, la première fois, un accès à huggingface.co pour télécharger la voix. Le script nettoie chaque son (consonnes tenues sans voyelle ajoutée, occlusives avec un « e » minimal), normalise le volume et écrit `index.json` pour la page de contrôle `sons-preview.html`, accessible depuis l'espace parents. Les avis de qualité affichés sur cette page sont dans `scripts/generate-sounds/review.json`.
 
 ### Ajouter un thème
 

@@ -7,7 +7,7 @@ import type { Scope, Rng } from '../fx/anim';
 /** One theme per letter, named after a word starting with that letter (also the reward word). */
 export type ThemeId =
   | 'avion' | 'bateau' | 'camion' | 'dinosaure' | 'escargot' | 'fusee' | 'grenouille' | 'helicoptere'
-  | 'igloo' | 'jungle' | 'kayak' | 'lapin' | 'moto' | 'neige' | 'oiseau' | 'papillon' | 'quilles'
+  | 'igloo' | 'jungle' | 'kayak' | 'lapin' | 'moto' | 'neige' | 'oiseau' | 'otarie' | 'papillon' | 'quilles'
   | 'robot' | 'serpent' | 'train' | 'bonbons' | 'voiture' | 'wagonnet' | 'xylophone' | 'yoyo' | 'zebre';
 
 /** Everything a theme needs to draw on and animate one glyph. */

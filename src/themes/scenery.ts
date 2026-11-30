@@ -1943,3 +1943,74 @@ export function savannaScenery(ctx: ThemeCtx) {
   clouds(ctx, Math.max(2, density(0.03)));
   birds(ctx);
 }
+
+// ---------------------------------------------------------------------------------------------
+// ROCKY COAST (Otarie)
+// ---------------------------------------------------------------------------------------------
+
+/** Small top-view sea lion lying on a rock (decor). */
+function restingSeaLion(ctx: ThemeCtx, x: number, y: number, rot: number) {
+  const g = s('g', { transform: `translate(${x} ${y}) rotate(${rot})` });
+  g.appendChild(s('ellipse', { cx: 0.6, cy: 0.8, rx: 4.2, ry: 1.9, fill: 'rgba(0,0,0,0.18)' }));
+  g.appendChild(s('path', { d: 'M-4.2 0 L-5.6 -1.2 L-5.6 1.2 Z', fill: '#7a5a46' }));
+  g.appendChild(s('ellipse', { rx: 4, ry: 1.7, fill: '#8f6a52' }));
+  for (const y2 of [-1, 1]) g.appendChild(s('ellipse', { cx: 1, cy: y2 * 1.9, rx: 1.2, ry: 0.5, fill: '#7a5a46' }));
+  g.appendChild(s('circle', { cx: 3.8, r: 1.3, fill: '#8f6a52' }));
+  g.appendChild(s('circle', { cx: 4.9, r: 0.35, fill: P.ink }));
+  const breathe = s('g', { class: 'sway', style: 'animation-duration:2.6s' });
+  breathe.appendChild(g);
+  ctx.stage.layers.overhead.appendChild(breathe);
+}
+
+export function coastScenery(ctx: ThemeCtx) {
+  meadow(ctx, '#4fb3e3', '#6cc5ee', '#3a9fd6', { tufts: false });
+  const g = ctx.stage.layers.ground;
+  const o = ctx.stage.layers.overhead;
+  const taken: Placed[] = [];
+  const V = view(ctx, 8);
+  // waves glinting on the sea
+  for (let i = 0; i < per(V, 0.7); i++) {
+    const x = ctx.rand.range(V.x0, V.x1);
+    const y = ctx.rand.range(V.y0, V.y1);
+    g.appendChild(s('path', { d: `M${x - 2.4} ${y} q1.2 -0.9 2.4 0 t2.4 0`, fill: 'none', stroke: P.white, 'stroke-width': 0.45, 'stroke-linecap': 'round', class: 'shimmer', style: `animation-delay:${(-ctx.rand() * 2.6).toFixed(2)}s` }));
+  }
+  // rocky islets with sand, some with sea lions basking
+  for (const p of scatter(ctx, Math.max(3, per(V, 0.08)), 7, 13, 10, taken, V)) {
+    const at = `translate(${p.x} ${p.y})`;
+    g.appendChild(s('path', { d: blobPath(ctx, p.r * 1.25, 9), transform: at, fill: '#9ad8f2', opacity: 0.6 }));
+    g.appendChild(s('path', { d: blobPath(ctx, p.r * 1.08, 9), transform: at, fill: P.sand }));
+    o.appendChild(s('path', { d: blobPath(ctx, p.r * 0.8, 7), transform: `${at} translate(1 1.3)`, fill: 'rgba(0,0,0,0.15)' }));
+    o.appendChild(s('path', { d: blobPath(ctx, p.r * 0.8, 7), transform: at, fill: '#8d8aa3' }));
+    o.appendChild(s('path', { d: blobPath(ctx, p.r * 0.5, 6), transform: `${at} translate(${-p.r * 0.15} ${-p.r * 0.15})`, fill: '#a9a6bd' }));
+    if (ctx.rand() < 0.7) restingSeaLion(ctx, p.x + ctx.rand.range(-2, 2), p.y + ctx.rand.range(-2, 2), ctx.rand.range(0, 360));
+  }
+  // a lighthouse on its own rock, outside the letter (its beam must not sweep over it)
+  for (const p of scatter(ctx, 6, 5, 5, 14, [...taken], V).filter((q) => Math.hypot(q.x - 50, q.y - 50) > 58).slice(0, 1)) {
+    taken.push(p);
+    g.appendChild(s('circle', { cx: p.x, cy: p.y, r: 6.5, fill: '#8d8aa3' }));
+    o.appendChild(s('circle', { cx: p.x + 1.6, cy: p.y + 2, r: 3.6, fill: 'rgba(0,0,0,0.18)' }));
+    o.appendChild(s('circle', { cx: p.x, cy: p.y, r: 3.6, fill: P.white }));
+    o.appendChild(s('circle', { cx: p.x, cy: p.y, r: 2.6, fill: P.red }));
+    o.appendChild(s('circle', { cx: p.x, cy: p.y, r: 1.5, fill: P.white }));
+    o.appendChild(s('circle', { cx: p.x, cy: p.y, r: 0.8, fill: P.yellow, class: 'beacon' }));
+    const beam = s('path', { d: `M${p.x} ${p.y} L${p.x + 14} ${p.y - 3.5} L${p.x + 14} ${p.y + 3.5} Z`, fill: P.yellowLight, opacity: 0.25 });
+    o.appendChild(beam);
+    let a = 0;
+    ctx.scope.add((dt) => {
+      a = (a + dt * 40) % 360;
+      beam.setAttribute('transform', `rotate(${a.toFixed(1)} ${p.x} ${p.y})`);
+    });
+  }
+  // buoys bobbing
+  for (const p of scatter(ctx, per(V, 0.08), 1.4, 1.4, 9, taken, V)) {
+    const b = s('g', { transform: `translate(${p.x} ${p.y})` });
+    const bob = s('g', { class: 'sway', style: `animation-duration:${(1.6 + ctx.rand()).toFixed(2)}s` });
+    bob.appendChild(s('circle', { r: 1.6, fill: P.red }));
+    bob.appendChild(s('circle', { r: 0.9, fill: P.white }));
+    bob.appendChild(s('circle', { r: 0.4, fill: P.red }));
+    b.appendChild(bob);
+    o.appendChild(b);
+  }
+  clouds(ctx, Math.max(3, density(0.03)), 0.85);
+  birds(ctx);
+}
