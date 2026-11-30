@@ -4,7 +4,11 @@ import type { SampledPath, Pt } from '../engine/geometry';
 import type { TraceLoop } from '../engine/routes';
 import type { Scope, Rng } from '../fx/anim';
 
-export type ThemeId = 'train' | 'road' | 'river' | 'flowers' | 'space';
+/** One theme per letter, named after a word starting with that letter (also the reward word). */
+export type ThemeId =
+  | 'avion' | 'bateau' | 'camion' | 'dinosaure' | 'escargot' | 'fusee' | 'grenouille' | 'helicoptere'
+  | 'igloo' | 'jungle' | 'kayak' | 'lapin' | 'moto' | 'neige' | 'oiseau' | 'papillon' | 'quilles'
+  | 'robot' | 'serpent' | 'train' | 'bonbons' | 'voiture' | 'wagonnet' | 'xylophone' | 'yoyo' | 'zebre';
 
 /** Everything a theme needs to draw on and animate one glyph. */
 export interface ThemeCtx {

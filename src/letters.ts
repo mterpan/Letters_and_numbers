@@ -40,35 +40,56 @@ export const GLYPHS: GlyphDef[] = [
     id: 'A',
     char: 'A',
     set: 'upper',
-    theme: 'train',
+    theme: 'avion', // thème pas encore fait : le train le remplace en attendant
     strokes: [
       { d: 'M50 8 L15 92' }, // trait gauche : du sommet vers le bas à gauche
       { d: 'M50 8 L85 92' }, // trait droit : du sommet vers le bas à droite
       { d: 'M29 62 L71 62' }, // barre : de gauche à droite
     ],
-    word: { text: 'un ananas', word: 'ananas', picture: 'ananas' },
+    word: { text: 'un avion', word: 'avion', picture: 'avion' },
   },
   {
     id: 'B',
     char: 'B',
     set: 'upper',
-    theme: 'train',
+    theme: 'bateau',
     strokes: [
       { d: 'M24 8 L24 92' }, // barre verticale, de haut en bas
       { d: 'M24 8 L50 8 C78 8 78 48 50 48 L24 48' }, // boucle du haut
       { d: 'M24 48 L53 48 C84 48 84 92 53 92 L24 92' }, // boucle du bas
     ],
-    word: { text: 'une baleine', word: 'baleine', picture: 'baleine' },
+    word: { text: 'un bateau', word: 'bateau', picture: 'bateau' },
   },
   {
     id: 'C',
     char: 'C',
     set: 'upper',
-    theme: 'train',
+    theme: 'camion',
     strokes: [
       { d: 'M80 24 C72 12 62 8 50 8 C27 8 13 28 13 50 C13 72 27 92 50 92 C62 92 72 88 80 76' }, // de haut à droite, vers la gauche, jusqu'en bas à droite
     ],
     word: { text: 'un camion', word: 'camion', picture: 'camion' },
+  },
+  {
+    id: 'T',
+    char: 'T',
+    set: 'upper',
+    theme: 'train',
+    strokes: [
+      { d: 'M50 8 L50 92' }, // barre verticale, de haut en bas
+      { d: 'M16 8 L84 8' }, // barre du haut, de gauche à droite
+    ],
+    word: { text: 'un train', word: 'train', picture: 'train' },
+  },
+  {
+    id: 'V',
+    char: 'V',
+    set: 'upper',
+    theme: 'voiture',
+    strokes: [
+      { d: 'M14 8 L50 92 L86 8' }, // d'un seul geste : je descends, je remonte
+    ],
+    word: { text: 'une voiture', word: 'voiture', picture: 'voiture' },
   },
 ];
 

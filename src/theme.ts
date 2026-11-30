@@ -43,6 +43,8 @@ export const P = {
   steelLight: '#c9d1dd',
   wood: '#b07a52',
   woodDark: '#8a5a3a',
+  asphalt: '#6f6b88',
+  asphaltDark: '#5a5673',
   ballast: '#c8bfae',
   ballastDark: '#a89c88',
   shadow: 'rgba(40, 60, 40, 0.18)',

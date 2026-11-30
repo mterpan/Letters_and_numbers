@@ -166,6 +166,45 @@ export const sfx = {
   whoosh() {
     noise(0, 0.6, { freq: 400, q: 1, vol: 0.2, sweepTo: 2400, attack: 0.2 });
   },
+  /** car horn: two quick bright beeps */
+  honk(pitch = 1) {
+    for (const [at, f] of [
+      [0, 520],
+      [0.16, 620],
+    ]) {
+      tone(f * pitch, at, 0.13, { type: 'square', vol: 0.07 });
+      tone(f * pitch * 1.5, at, 0.13, { type: 'triangle', vol: 0.05 });
+    }
+  },
+  /** boat horn: low and round */
+  horn() {
+    tone(147, 0, 0.9, { type: 'sawtooth', vol: 0.06, attack: 0.08 });
+    tone(220, 0, 0.9, { type: 'triangle', vol: 0.12, attack: 0.08 });
+  },
+  quack() {
+    tone(620, 0, 0.12, { type: 'square', slideTo: 380, vol: 0.06 });
+    tone(600, 0.15, 0.1, { type: 'square', slideTo: 360, vol: 0.05 });
+  },
+  splash(size = 1) {
+    noise(0, 0.35 * size, { freq: 1800, q: 0.8, vol: 0.16 * size, sweepTo: 500 });
+    tone(900, 0, 0.08, { slideTo: 300, vol: 0.06 });
+  },
+  /** water flowing (transformation) */
+  gurgle() {
+    for (let i = 0; i < 3; i++) tone(300 + Math.random() * 400, i * 0.07, 0.09, { slideTo: 700 + Math.random() * 300, vol: 0.05 });
+  },
+  /** reversing truck */
+  beep() {
+    for (let i = 0; i < 3; i++) tone(1050, i * 0.3, 0.16, { type: 'square', vol: 0.05 });
+  },
+  /** engine starting */
+  vroom() {
+    tone(70, 0, 0.8, { type: 'sawtooth', slideTo: 160, vol: 0.06, attack: 0.05 });
+    noise(0, 0.7, { freq: 300, q: 1, vol: 0.08, sweepTo: 700 });
+  },
+  rocks() {
+    for (let i = 0; i < 6; i++) noise(i * 0.05, 0.08, { freq: 900 + Math.random() * 1500, q: 2, vol: 0.1 });
+  },
   rumble() {
     noise(0, 0.5, { freq: 160, q: 0.7, vol: 0.18, type: 'lowpass' });
   },

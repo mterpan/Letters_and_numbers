@@ -4,23 +4,16 @@ import { implementedThemes } from '../themes';
 import { glyphIcon } from './home';
 import { go } from '../router';
 
-const THEME_NAMES: Record<string, string> = { train: 'Train', road: 'Route', river: 'Rivière', flowers: 'Fleurs', space: 'Espace' };
-
 /** Grown-ups' area: reward demo, tracing tolerance, progress reset, credits. */
 export function parentsScreen(root: HTMLElement) {
   const screen = document.createElement('div');
   screen.className = 'screen parents-screen';
   const settings = getSettings();
-  const themes = implementedThemes();
-
-  const demoRows = themes
-    .map((t) => {
-      const letters = GLYPHS.filter((g) => g.theme === t);
-      return `<div class="demo-row"><span class="demo-theme">${THEME_NAMES[t] ?? t}</span>${letters
-        .map((g) => `<button class="demo-letter" data-id="${g.id}" aria-label="${g.char}">${glyphIcon(g.id, '#3d3a5c', 12)}</button>`)
-        .join('')}</div>`;
-    })
-    .join('');
+  const done = new Set(implementedThemes());
+  const demoRows = `<div class="demo-row">${GLYPHS.map(
+    (g) =>
+      `<button class="demo-letter" data-id="${g.id}" aria-label="${g.char}">${glyphIcon(g.id, '#3d3a5c', 12)}<span>${g.word.word}${done.has(g.theme) ? '' : ' *'}</span></button>`,
+  ).join('')}</div><p class="hint">* thème pas encore fait : le train le remplace.</p>`;
 
   screen.innerHTML = `
     <div class="parents-card">

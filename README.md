@@ -2,7 +2,9 @@
 
 Application web installable (PWA) pour enfants de 3-4 ans : on trace chaque lettre majuscule avec le doigt, dans l'ordre et le sens enseignés en maternelle, puis le thème de la lettre s'anime sur le tracé (un train qui parcourt le A, etc.).
 
-> **État : étape 1.** Moteur de tracé, lettres A, B, C, thème Train complet avec sa récompense, mode démo des récompenses. La PWA hors ligne, les autres thèmes, l'écran « mot », les transitions et le déploiement GitHub Pages arrivent aux étapes suivantes.
+> **État : étape 2 en cours.** Un thème par lettre, nommé d'après un mot qui commence par cette lettre (A Avion, B Bateau, C Camion… T Train, V Voiture…). Faits : **B Bateau, C Camion, T Train, V Voiture**. Le A garde le train en attendant le thème Avion. La PWA hors ligne, l'écran « mot » et les transitions arrivent ensuite.
+>
+> Version en ligne : https://mterpan.github.io/Letters_and_numbers/ (republiée à chaque push).
 
 ## Lancer en local
 
@@ -28,6 +30,7 @@ Raccourcis de développement :
 | `src/engine/tracer.ts` | Validation du tracé : projection sur le chemin, tolérance, sens imposé |
 | `src/engine/routes.ts` | Enchaîne les traits en parcours pour les véhicules de la récompense |
 | `src/themes/<theme>/` | Un thème = un module : décor, objet de démonstration, transformation, récompense, réactions au tap |
+| `src/themes/common/` | Briques partagées : `Convoy` (véhicules qui rejouent le tracé : sortie du point rouge, plongée dans l'étoile), repères, final, dessins de roues/ombres |
 | `src/themes/decor.ts` | Décor partagé vu du dessus (arbres, nuages, mare…) |
 | `src/fx/` | Animation (ticker, easings), particules Canvas, helpers SVG, chargement Lottie optionnel |
 | `src/audio.ts` | Sons synthétisés (Web Audio), débloqués au premier tap |
