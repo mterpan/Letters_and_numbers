@@ -16,46 +16,97 @@ let master: GainNode | null = null;
 let noiseBuf: AudioBuffer | null = null;
 let muted = load('muted', false);
 
+/**
+ * Self-repair. On iOS the context can silently die: after speech synthesis, a notification, an app
+ * switch… it may stay "interrupted", or even report "running" while its clock is frozen and nothing
+ * comes out. A watchdog notices a frozen clock, speech marks the context as suspect, and the next
+ * tap rebuilds a fresh context inside that gesture (the only moment iOS allows it).
+ */
+let needsRebuild = false;
+let lastTime = -1;
+let frozenTicks = 0;
+
+function build() {
+  const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+  if (!AC) return;
+  try {
+    void ctx?.close().catch(() => {});
+  } catch {
+    /* ignore */
+  }
+  ctx = new AC();
+  master = ctx.createGain();
+  master.gain.value = muted ? 0 : 0.7;
+  // gentle compressor keeps overlapping sounds pleasant
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -14;
+  comp.ratio.value = 4;
+  master.connect(comp).connect(ctx.destination);
+  noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const d = noiseBuf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  needsRebuild = false;
+  frozenTicks = 0;
+  lastTime = -1;
+}
+
+/** A tiny silent buffer played inside a gesture: what really (re)opens the audio output on iOS. */
+function poke() {
+  if (!ctx) return;
+  const b = ctx.createBuffer(1, 1, 22050);
+  const src = ctx.createBufferSource();
+  src.buffer = b;
+  src.connect(ctx.destination);
+  src.start(0);
+}
+
 export function unlock() {
   try {
     // iOS 17+: play even when the ring/silent switch is on silent, like a game would
     const nav = navigator as Navigator & { audioSession?: { type: string } };
     if (nav.audioSession && nav.audioSession.type !== 'playback') nav.audioSession.type = 'playback';
-    if (!ctx) {
-      const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!AC) return;
-      ctx = new AC();
-      master = ctx.createGain();
-      master.gain.value = muted ? 0 : 0.7;
-      // gentle compressor keeps overlapping sounds pleasant
-      const comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -14;
-      comp.ratio.value = 4;
-      master.connect(comp).connect(ctx.destination);
-      noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-      const d = noiseBuf.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    }
-    if (ctx.state !== 'running') {
-      void ctx.resume().catch(() => {});
-      // a tiny silent buffer played inside the gesture unlocks the output on iOS
-      const b = ctx.createBuffer(1, 1, 22050);
-      const src = ctx.createBufferSource();
-      src.buffer = b;
-      src.connect(ctx.destination);
-      src.start(0);
-    }
+    if (!ctx || needsRebuild || (ctx.state as string) === 'closed') build();
+    if (!ctx) return;
+    if (ctx.state !== 'running') void ctx.resume().catch(() => (needsRebuild = true));
+    poke();
   } catch {
     /* audio unavailable: stay silent */
   }
 }
 
-/** Install the unlock on every kind of user gesture, and recover after the app was in the background. */
+/** Called when speech synthesis finishes: on iOS it may have taken the audio output away. */
+export function audioSuspect() {
+  if (!ctx) return;
+  void ctx.resume().catch(() => {});
+  needsRebuild = true;
+}
+
+/** Install the unlock on every kind of user gesture, a watchdog, and background handling. */
 export function installAudioUnlock() {
   for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(ev, unlock, { capture: true, passive: true });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && ctx && ctx.state !== 'running') void ctx.resume().catch(() => {});
+    if (!ctx) return;
+    if (document.visibilityState === 'hidden') {
+      void ctx.suspend().catch(() => {});
+    } else {
+      // coming back: try right away, and rebuild on the next tap if that did not work
+      void ctx.resume().catch(() => {});
+      needsRebuild = true;
+    }
   });
+  window.addEventListener('pageshow', () => (needsRebuild = true));
+  setInterval(() => {
+    if (!ctx || document.visibilityState !== 'visible') return;
+    if (ctx.state === 'running') {
+      // a running context whose clock does not move is dead
+      frozenTicks = ctx.currentTime === lastTime ? frozenTicks + 1 : 0;
+      lastTime = ctx.currentTime;
+      if (frozenTicks >= 2) needsRebuild = true;
+    } else {
+      void ctx.resume().catch(() => {});
+      needsRebuild = true;
+    }
+  }, 500);
 }
 
 export const isMuted = () => muted;
