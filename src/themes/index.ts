@@ -25,6 +25,7 @@ import { wagonnetTheme } from './wagonnet';
 import { xylophoneTheme } from './xylophone';
 import { yoyoTheme } from './yoyo';
 import { zebreTheme } from './zebre';
+import { merTheme } from './mer';
 
 /** Theme registry: one theme per letter (an unknown id falls back to Train). */
 const THEMES: Partial<Record<ThemeId, ThemeModule>> = {
@@ -54,6 +55,7 @@ const THEMES: Partial<Record<ThemeId, ThemeModule>> = {
   xylophone: xylophoneTheme,
   yoyo: yoyoTheme,
   zebre: zebreTheme,
+  mer: merTheme,
 };
 
 export const getTheme = (id: ThemeId): ThemeModule => THEMES[id] ?? trainTheme;

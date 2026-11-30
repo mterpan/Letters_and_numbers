@@ -4,11 +4,13 @@ import type { SampledPath, Pt } from '../engine/geometry';
 import type { TraceLoop } from '../engine/routes';
 import type { Scope, Rng } from '../fx/anim';
 
-/** One theme per letter, named after a word starting with that letter (also the reward word). */
+/** Letters: one theme per letter, named after a word starting with it. Shapes and digits add theirs. */
 export type ThemeId =
   | 'avion' | 'bateau' | 'camion' | 'dinosaure' | 'escargot' | 'fusee' | 'grenouille' | 'helicoptere'
   | 'igloo' | 'jungle' | 'kayak' | 'lapin' | 'moto' | 'neige' | 'oiseau' | 'otarie' | 'papillon' | 'quilles'
-  | 'robot' | 'serpent' | 'train' | 'bonbons' | 'voiture' | 'wagonnet' | 'xylophone' | 'yoyo' | 'zebre';
+  | 'robot' | 'serpent' | 'train' | 'bonbons' | 'voiture' | 'wagonnet' | 'xylophone' | 'yoyo' | 'zebre'
+  // shapes (graphisme)
+  | 'mer';
 
 /** Everything a theme needs to draw on and animate one glyph. */
 export interface ThemeCtx {
