@@ -40,7 +40,10 @@ export function startTake(maxSeconds: number): Take {
       // raw voice: noise suppression would erase "sss", "fff" and the H breath
       audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 },
     });
-    const release = () => stream.getTracks().forEach((t) => t.stop());
+    const release = () => {
+      stream.getTracks().forEach((t) => t.stop());
+      restoreAudioSession();
+    };
     try {
       const mime = pickMime();
       const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
@@ -68,6 +71,21 @@ export function startTake(maxSeconds: number): Take {
     }
   })();
   return { started, stop: () => stopFn(), result };
+}
+
+/**
+ * iOS: using the microphone switches the page's audio to "call" mode (quiet, voice-processed,
+ * with the green phone indicator) and Safari does not switch back when the microphone is closed.
+ * Asking for the normal mode helps on recent iOS versions; leaving the recording screen also
+ * reloads the page, which always restores it (see screens/record.ts).
+ */
+export function restoreAudioSession() {
+  try {
+    const nav = navigator as unknown as { audioSession?: { type: string } };
+    if (nav.audioSession) nav.audioSession.type = 'auto';
+  } catch {
+    /* not supported */
+  }
 }
 
 type ACtor = typeof OfflineAudioContext;

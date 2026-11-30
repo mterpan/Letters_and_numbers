@@ -24,6 +24,7 @@ export function recordScreen(root: HTMLElement, startId?: string) {
   let keys = new Set<string>();
   let take: Take | null = null;
   let alive = true;
+  let micUsed = false;
 
   screen.innerHTML = `
     <div class="parents-card">
@@ -130,6 +131,7 @@ export function recordScreen(root: HTMLElement, startId?: string) {
       goBtn.textContent = '■ Arrêter';
       msg.className = 'rec-msg';
       msg.textContent = 'Préparation du micro…';
+      micUsed = true;
       const t = startTake(p.maxSeconds);
       take = t;
       let tick = 0;
@@ -197,7 +199,13 @@ export function recordScreen(root: HTMLElement, startId?: string) {
   const step = (d: number) => select(GLYPHS[(GLYPHS.indexOf(glyph) + d + GLYPHS.length) % GLYPHS.length]);
   screen.querySelector<HTMLButtonElement>('.rec-prev')!.onclick = () => step(-1);
   screen.querySelector<HTMLButtonElement>('.rec-next')!.onclick = () => step(1);
-  screen.querySelector<HTMLButtonElement>('.rec-back')!.onclick = () => go({ name: 'parents' });
+  screen.querySelector<HTMLButtonElement>('.rec-back')!.onclick = () => {
+    if (micUsed) {
+      // iOS keeps the audio in "call" mode after the microphone was used, until the page reloads
+      location.replace(`${location.pathname}${location.search}#parents`);
+      location.reload();
+    } else go({ name: 'parents' });
+  };
 
   screen.querySelector<HTMLButtonElement>('.rec-export')!.onclick = async () => {
     if (!keys.size) {

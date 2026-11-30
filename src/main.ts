@@ -77,5 +77,9 @@ const hash = new URLSearchParams(location.hash.slice(1));
 if (hash.get('demo')) show({ name: 'trace', id: hash.get('demo')!, demo: true });
 else if (hash.get('trace')) show({ name: 'trace', id: hash.get('trace')! });
 else if (hash.get('word')) show({ name: 'word', id: hash.get('word')! });
-else if (hash.has('record')) show({ name: 'record', id: hash.get('record') || undefined });
+else if (hash.has('parents')) {
+  // back from the recording screen (reloaded to leave iOS "call" audio mode)
+  history.replaceState(null, '', location.pathname + location.search);
+  show({ name: 'parents' });
+} else if (hash.has('record')) show({ name: 'record', id: hash.get('record') || undefined });
 else show({ name: 'home' });
