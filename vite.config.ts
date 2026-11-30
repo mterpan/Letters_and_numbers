@@ -5,12 +5,11 @@ import { VitePWA } from 'vite-plugin-pwa';
 const base = process.env.BASE_PATH ?? './';
 
 // shown in the parents' area to check which version a device runs
-const stamp = new Date().toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const sha = (process.env.GITHUB_SHA ?? 'local').slice(0, 7);
 
 export default defineConfig({
   base,
-  define: { __APP_VERSION__: JSON.stringify(`${stamp} (${sha})`) },
+  define: { __APP_SHA__: JSON.stringify(sha), __BUILD_TIME__: JSON.stringify(new Date().toISOString()) },
   server: { host: true },
   plugins: [
     VitePWA({

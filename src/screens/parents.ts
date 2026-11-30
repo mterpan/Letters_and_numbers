@@ -60,7 +60,7 @@ export function parentsScreen(root: HTMLElement) {
         <h2>Crédits</h2>
         <p class="hint">Illustrations, animations et sons créés pour cette application (SVG et Web Audio). Police Andika © SIL International, licence SIL Open Font License 1.1. Détails dans ASSETS.md du dépôt.</p>
       </section>
-      <p class="hint" style="margin-top:18px">Version : ${__APP_VERSION__}</p>
+      <p class="hint" style="margin-top:18px">Version : ${new Date(__BUILD_TIME__).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} (${__APP_SHA__}), heure de cet appareil</p>
       <button class="close parents-close">Fermer</button>
     </div>`;
 
