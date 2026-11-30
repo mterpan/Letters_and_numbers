@@ -3,6 +3,7 @@ import { getSettings, saveSettings, resetAll } from '../storage';
 import { implementedThemes } from '../themes';
 import { glyphIcon } from './home';
 import { go } from '../router';
+import { say, voiceInfo } from '../speech';
 
 /** Grown-ups' area: reward demo, tracing tolerance, progress reset, credits. */
 export function parentsScreen(root: HTMLElement) {
@@ -30,6 +31,11 @@ export function parentsScreen(root: HTMLElement) {
         <p class="hint tol-value"></p>
       </section>
       <section>
+        <h2>Voix</h2>
+        <p class="hint voice-info"></p>
+        <button class="close voice-test" style="margin-top:4px">Tester la voix</button>
+      </section>
+      <section>
         <h2>Progression</h2>
         <button class="danger reset">Réinitialiser les étoiles</button>
       </section>
@@ -51,7 +57,14 @@ export function parentsScreen(root: HTMLElement) {
   screen.querySelector<HTMLButtonElement>('.reset')!.onclick = () => {
     if (confirm('Effacer toutes les étoiles gagnées ?')) resetAll();
   };
-  screen.querySelector<HTMLButtonElement>('.close')!.onclick = () => go({ name: 'home' });
+  const vi = screen.querySelector<HTMLElement>('.voice-info')!;
+  vi.textContent = voiceInfo();
+  setTimeout(() => (vi.textContent = voiceInfo()), 800);
+  screen.querySelector<HTMLButtonElement>('.voice-test')!.onclick = () => {
+    say('un avion, une grenouille');
+    vi.textContent = voiceInfo();
+  };
+  screen.querySelector<HTMLButtonElement>('.close:not(.voice-test)')!.onclick = () => go({ name: 'home' });
   screen.querySelectorAll<HTMLButtonElement>('.demo-letter').forEach((b) => (b.onclick = () => go({ name: 'trace', id: b.dataset.id!, demo: true }, { transition: true })));
   root.appendChild(screen);
   return () => screen.remove();

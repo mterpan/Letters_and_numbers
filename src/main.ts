@@ -10,6 +10,7 @@ import { glyphIcon, tileColor } from './screens/home';
 import { glyphById } from './letters';
 import { waveTransition } from './ui/transition';
 import { installAudioUnlock, sfx } from './audio';
+import { primeSpeech } from './speech';
 
 const root = document.getElementById('app')!;
 let teardown: (() => void) | null = null;
@@ -37,6 +38,8 @@ setRouter(show);
 
 // iOS: audio may only start inside a user gesture
 installAudioUnlock();
+// iOS: speech must be started once inside a gesture (as in the version where the voice worked)
+window.addEventListener('pointerdown', primeSpeech, { capture: true, once: true });
 // a soft click on every button press
 window.addEventListener('pointerdown', (e) => {
   const btn = (e.target as Element | null)?.closest?.('button');

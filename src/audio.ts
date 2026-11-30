@@ -4,10 +4,9 @@
  *
  * iOS is strict, especially for web apps installed on the home screen: the AudioContext must be
  * created and resumed inside a user gesture (touchend / click count, touchstart may not), it can be
- * left "interrupted" (a non-standard state) after the app goes to the background, and it follows
- * the silent switch unless the audio session is set to "playback". `unlock()` therefore runs on
- * every kind of tap, resumes the context whatever its state, and plays a silent buffer inside the
- * gesture, which is what really opens the audio output on iOS.
+ * left "interrupted" (a non-standard state) after the app goes to the background. `unlock()`
+ * therefore runs on every kind of tap, resumes the context whatever its state, and plays a silent
+ * buffer inside the gesture, which is what really opens the audio output on iOS.
  */
 import { load, save } from './storage';
 
@@ -67,13 +66,13 @@ export function unlock() {
   // never touch the audio engine while the voice speaks: on iOS it would cut the voice
   if (speaking) return;
   try {
-    // iOS 17+: play even when the ring/silent switch is on silent, like a game would
-    const nav = navigator as Navigator & { audioSession?: { type: string } };
-    if (nav.audioSession && nav.audioSession.type !== 'playback') nav.audioSession.type = 'playback';
+    // note: navigator.audioSession is deliberately left alone — changing it disturbed the voice
     if (!ctx || needsRebuild || (ctx.state as string) === 'closed') build();
     if (!ctx) return;
-    if (ctx.state !== 'running') void ctx.resume().catch(() => (needsRebuild = true));
-    poke();
+    if (ctx.state !== 'running') {
+      void ctx.resume().catch(() => (needsRebuild = true));
+      poke();
+    }
   } catch {
     /* audio unavailable: stay silent */
   }

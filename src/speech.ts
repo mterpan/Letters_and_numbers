@@ -37,13 +37,20 @@ export function say(text: string) {
   try {
     if (typeof speechSynthesis === 'undefined' || isMuted()) return;
     if (!voice) pickVoice();
-    // only speak with a French voice: an English voice reading French would be worse than silence
-    if (!voice || !voice.lang.startsWith('fr')) return;
+    let list: SpeechSynthesisVoice[] = [];
+    try {
+      list = speechSynthesis.getVoices();
+    } catch {
+      /* ignore */
+    }
+    // Installed iOS web apps often return an empty voice list: speak anyway in French and let the
+    // system pick its French voice. Stay silent only if voices are listed and none is French.
+    if (!voice && list.length > 0) return;
     // cancel only if something is queued: an unconditional cancel can stall iOS Safari
     if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.voice = voice;
-    u.lang = voice.lang;
+    if (voice) u.voice = voice;
+    u.lang = voice?.lang ?? 'fr-FR';
     u.rate = 0.85;
     u.pitch = 1.1;
     // the voice and the sound effects take turns (they cut each other on iOS)
@@ -53,4 +60,19 @@ export function say(text: string) {
   } catch {
     /* ignore */
   }
+}
+
+/** For the parents' area: which voice will be used. */
+export function voiceInfo(): string {
+  if (typeof speechSynthesis === 'undefined') return 'Lecture vocale indisponible sur cet appareil.';
+  pickVoice();
+  let n = 0;
+  try {
+    n = speechSynthesis.getVoices().length;
+  } catch {
+    /* ignore */
+  }
+  if (voice) return `Voix utilisée : ${voice.name} (${voice.lang}) — ${n} voix sur l’appareil.`;
+  if (n === 0) return 'La liste des voix n’est pas fournie par l’appareil : la voix française par défaut sera utilisée.';
+  return 'Aucune voix française trouvée sur l’appareil : les mots ne seront pas lus.';
 }
