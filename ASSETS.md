@@ -15,8 +15,7 @@
 | Icônes de l'application | `public/icons/` | dessinées en SVG pour le projet, PNG générés à partir du SVG | celle du dépôt |
 | Illustrations de l'écran « mot » | `src/screens/pictures.ts` + personnages des thèmes | dessinées en SVG dans le code | celle du dépôt |
 | Police **Andika** (écran « mot ») | paquet npm `@fontsource/andika` | © SIL International, https://software.sil.org/andika/ | **SIL Open Font License 1.1** : diffusion libre, crédit dans l'écran Crédits (espace parents) |
-| Sons des lettres, « son + mot », phrases (`public/assets/audio/sons/`) | `scripts/generate-sounds/` | générés avec **Piper** (synthèse vocale libre, hors ligne), voix `fr_FR-siwis-medium` entraînée sur le corpus SIWIS (Université d'Édimbourg, https://datashare.is.ed.ac.uk/handle/10283/2353), puis nettoyés et assemblés par le script | voix : **CC BY 4.0** (crédit dans l'écran Crédits) |
-| Extraits de comparaison des voix (`public/assets/audio/voix/`, page de contrôle seulement) | `scripts/generate-sounds/` | Piper, voix siwis (CC BY 4.0), tom (AGPLv3), upmc (CC BY-SA 4.0), gilles (CC0), mls (CC BY 4.0) | licences des voix indiquées |
+| Sons des lettres, mots et phrases | enregistrés par les parents dans l'app (espace parents → « Enregistrer les sons »), gardés sur l'appareil (IndexedDB) | voix des parents, rien n'est publié dans le dépôt | — |
 
 Toutes les couleurs viennent de la palette commune `src/theme.ts`.
 

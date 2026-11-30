@@ -8,7 +8,7 @@ C'est une application web installable (PWA) : pas d'App Store, pas de compte. Un
 
 ## Les 26 thèmes
 
-Chaque thème porte le nom d'un mot qui commence par sa lettre. Ce mot est aussi montré et lu à voix haute après la récompense.
+Chaque thème porte le nom d'un mot qui commence par sa lettre. Après la récompense, ce mot sert à faire entendre le son de la lettre (« mmm… moto »).
 
 | | | | |
 |---|---|---|---|
@@ -25,7 +25,7 @@ Chaque thème porte le nom d'un mot qui commence par sa lettre. Ce mot est aussi
 1. **Accueil** : l'alphabet en grosses tuiles colorées ; une étoile apparaît sur les lettres déjà réussies.
 2. **Tracé** : la lettre apparaît en grand. Un point rouge qui pulse montre où commencer, des petites flèches montrent le sens, et le personnage du thème fait le geste une fois. L'enfant trace ; le trait se remplit derrière son doigt. S'il sort du trait ou recule, rien ne se passe (pas d'erreur, pas de son négatif). S'il lève le doigt, il reprend là où il s'était arrêté.
 3. **Récompense** : la lettre se transforme (piste, route, rivière, rails, fleurs…), puis le thème s'anime en suivant les traits dans l'ordre et le sens du tracé. Entre deux traits, le personnage plonge dans l'étoile d'arrivée et ressort au point rouge suivant, comme le doigt qu'on lève. Final en feu d'artifice. On peut toucher les personnages et le décor pour les faire réagir.
-4. **Mot** : la lettre, une illustration et le mot en majuscules avec l'initiale en couleur (« UN AVION »), lu à voix haute.
+4. **Le son de la lettre** : la lettre et une illustration ; on entend le son de la lettre, pas son nom (« mmm », « mmm », puis « mmm… moto »), et la lettre pulse en même temps. Toucher la lettre rejoue le son, toucher l'image rejoue « mmm… moto ». Ce qui est montré dépend du mode choisi par les parents (voir plus bas).
 5. **Transition** : une vague de couleur emmène vers la lettre suivante.
 
 ## Installer l'application
@@ -45,7 +45,7 @@ Chaque thème porte le nom d'un mot qui commence par sa lettre. Ce mot est aussi
 
 ### Hors ligne et mises à jour
 
-- Tout est téléchargé à la première ouverture (environ 0,5 Mo). Ensuite l'app fonctionne en mode avion.
+- Tout est téléchargé à la première ouverture (moins de 1 Mo). Ensuite l'app fonctionne en mode avion.
 - Les mises à jour s'installent toutes seules la prochaine fois que l'app est ouverte avec une connexion. Pour être sûr d'avoir la dernière version, fermer complètement l'app (la balayer vers le haut dans le sélecteur d'apps) et la rouvrir deux fois.
 
 ## Espace parents
@@ -54,11 +54,27 @@ Sur l'accueil, **appui long de 2 secondes** sur l'engrenage pâle en haut à dro
 
 - **Démo des récompenses** : joue directement l'animation de n'importe quelle lettre, sans tracer.
 - **Tolérance du tracé** : de « Précis » à « Facile » (distance autorisée entre le doigt et la lettre).
-- **Voix** : la voix utilisée pour lire les mots, et un bouton pour la tester.
+- **Écran entre les lettres** : trois modes selon l'âge.
+  - **Petit** (3 ans, par défaut) : le son seulement, aucun texte ; le nom de la lettre n'est jamais dit.
+  - **Moyen** (4 ans) : le son et le mot écrit en minuscules, l'initiale s'allume quand son son est joué.
+  - **Grand** (5 ans) : « La lettre M fait mmm, comme dans moto », le mot écrit, la majuscule à côté de la minuscule.
+- **Sons des lettres** : l'enregistrement guidé (voir ci-dessous).
+- **Voix de l'appareil** : utilisée pour les mots qui ne sont pas enregistrés, avec un bouton pour la tester.
 - **Progression** : effacer les étoiles gagnées.
 - **Crédits**.
 
 Le bouton haut-parleur (accueil, tracé, écran mot) coupe tous les sons et la voix.
+
+### Enregistrer les sons des lettres
+
+Les voix de synthèse prononcent très mal les sons isolés (« mmm », « sss », « be »), alors les sons sont enregistrés par un parent, une seule fois, depuis l'espace parents → **Enregistrer les sons** (environ 10 minutes pour les 26 lettres).
+
+- Pour chaque lettre, l'écran indique quoi dire et comment : « mmm » tenu une seconde, « be » bref avec un tout petit « e », jamais le nom de la lettre. Pour le H, un petit souffle.
+- Toucher **Enregistrer**, attendre « Parlez ! », dire le son, toucher **Arrêter**. L'app coupe les silences, ajuste le volume et fait réécouter. On peut refaire ou effacer.
+- **Le son** est le seul enregistrement nécessaire. **Le mot** (« moto ») est facultatif : sans lui, c'est la voix de l'appareil qui le dit. **La phrase** du mode Grand est facultative aussi : sans elle, l'app enchaîne le son et le mot.
+- Une lettre sans son enregistré n'en joue pas : mieux vaut pas de son qu'un son faux.
+- Les enregistrements restent sur l'appareil et fonctionnent hors ligne. **Exporter** crée un fichier `lettres-sons.json` (sur iPhone : « Enregistrer dans Fichiers » ou AirDrop), **Importer** le charge sur un autre appareil.
+- Au premier enregistrement, le navigateur demande l'accès au micro. S'il a été refusé : sur iPhone, **Réglages → Safari → Micro**.
 
 ## Dépannage
 
@@ -67,10 +83,13 @@ Le bouton haut-parleur (accueil, tracé, écran mot) coupe tous les sons et la v
 - Toucher l'écran une fois : iOS n'autorise le son qu'après un toucher. Si le son s'était coupé, ce toucher le relance.
 - Vérifier que le haut-parleur de l'app n'est pas barré.
 
+**On n'entend pas le son de la lettre.** Vérifier dans l'espace parents que le son de cette lettre est enregistré (pastille verte dans « Enregistrer les sons »).
+
 **Les mots ne sont pas lus.**
 - L'app utilise la voix française de l'appareil, et ne lit rien plutôt que d'utiliser une voix anglaise. L'espace parents indique quelle voix est trouvée.
 - Sur iPhone, on peut installer ou changer la voix dans **Réglages → Accessibilité → Contenu énoncé → Voix → Français**.
 - Sur iOS, la voix et les bruitages partagent la même sortie audio : pendant que le mot est lu, les bruitages sont mis en pause.
+- Pour ne plus dépendre de la voix de l'appareil, enregistrer aussi les mots (« Enregistrer les sons »).
 
 **L'app installée n'a pas la dernière version.** La fermer complètement et la rouvrir deux fois. En dernier recours, supprimer l'icône et la réinstaller depuis Safari ou Chrome. La progression (les étoiles) est conservée tant qu'on ne supprime pas les données du site.
 
@@ -106,22 +125,25 @@ npm run preview    # sert le build pour tester la version installable
 Raccourcis dans l'adresse :
 - `#trace=A` ouvre directement le tracé du A ;
 - `#demo=A` joue directement sa récompense ;
-- `#word=A` affiche directement son écran « mot ».
+- `#word=A` affiche directement son écran « mot » ;
+- `#record=A` ouvre l'enregistrement des sons sur la lettre A.
 
-Technique : Vite + TypeScript sans framework ; tout est dessiné en SVG dans le code, particules en Canvas 2D, sons synthétisés avec Web Audio (aucun fichier son), voix avec `speechSynthesis`, PWA avec `vite-plugin-pwa` (Workbox). Poids total ≈ 0,5 Mo.
+Technique : Vite + TypeScript sans framework ; tout est dessiné en SVG dans le code, particules en Canvas 2D, bruitages synthétisés avec Web Audio (aucun fichier son), sons des lettres enregistrés dans l'app (MediaRecorder, IndexedDB), mots avec `speechSynthesis` quand ils ne sont pas enregistrés, PWA avec `vite-plugin-pwa` (Workbox). Poids total ≈ 0,5 Mo.
 
 ### Organisation du code
 
 | Fichier | Rôle |
 |---|---|
-| `src/letters.ts` | **Données des lettres** : traits (chemins SVG dans le sens du tracé), thème, mot |
+| `src/letters.ts` | **Données des lettres** : traits (chemins SVG dans le sens du tracé), thème, mot, son |
+| `src/modes.ts` | Les trois modes selon l'âge (un mode = une configuration) |
+| `src/recording/` | Enregistrement des sons : micro, nettoyage (silences, volume), stockage, export/import, lecture |
 | `src/theme.ts` | Palette commune (toutes les couleurs de l'app) |
 | `src/engine/tracer.ts` | Validation du tracé : projection sur le chemin, tolérance, sens imposé, reprise |
 | `src/engine/routes.ts` | La « boucle de tracé » que suivent les personnages : traits dans l'ordre, sauts cachés entre les traits |
 | `src/themes/<theme>/` | Un thème = un module : décor, objet de démonstration, transformation, récompense, réactions au tap |
 | `src/themes/common/` | Briques partagées : `Convoy` (personnages qui rejouent le tracé), repères point rouge / étoile, final, roues et ombres |
 | `src/themes/scenery.ts`, `decor.ts` | Décors vus du dessus, un par thème |
-| `src/screens/` | Écrans : accueil, tracé, mot (+ illustrations), espace parents |
+| `src/screens/` | Écrans : accueil, tracé, mot (+ illustrations), espace parents, enregistrement des sons |
 | `src/audio.ts`, `src/speech.ts` | Sons synthétisés et lecture vocale (avec les contournements nécessaires pour iOS) |
 | `src/ui/transition.ts` | Transition « vague » entre les lettres |
 | `ASSETS.md` | Origine et licence de chaque élément visuel ou sonore |
@@ -144,17 +166,6 @@ Chaque lettre se déclare dans `src/letters.ts`, dans une boîte de 100 × 100 (
 
 Le champ `set` (`upper` / `lower` / `digit`) est prévu pour ajouter les minuscules et les chiffres sans changer le moteur : il suffit de déclarer de nouvelles entrées et de les afficher sur l'accueil.
 
-### Régénérer les sons des lettres
-
-Les sons (« mmm », « mmm… moto », « La lettre M fait mmm, comme dans moto ») sont générés une fois avec **Piper** (synthèse vocale libre, hors ligne) à partir des champs `sound`, `altSound` et `word` de `src/letters.ts`, puis livrés dans `public/assets/audio/sons/` :
-
-```bash
-scripts/generate-sounds/run.sh                       # voix par défaut : fr_FR-siwis-medium
-scripts/generate-sounds/run.sh fr_FR-tom-medium      # avec une autre voix
-```
-
-Il faut Python 3, ffmpeg et, la première fois, un accès à huggingface.co pour télécharger la voix. Le script nettoie chaque son (consonnes tenues sans voyelle ajoutée, occlusives avec un « e » minimal), normalise le volume et écrit `index.json` pour la page de contrôle `sons-preview.html`, accessible depuis l'espace parents. Les avis de qualité affichés sur cette page sont dans `scripts/generate-sounds/review.json`.
-
 ### Ajouter un thème
 
 1. Créer `src/themes/<id>/index.ts` qui exporte un `ThemeModule` (voir `src/themes/types.ts`) : `decor`, `demoActor`, `transform`, `reward`.
@@ -163,4 +174,4 @@ Il faut Python 3, ffmpeg et, la première fois, un accès à huggingface.co pour
 
 ## Licences
 
-Le code, les dessins et les sons de ce dépôt ont été créés pour le projet. La police Andika (écran « mot ») est © SIL International, sous licence SIL Open Font License 1.1. Le détail est dans `ASSETS.md`.
+Le code, les dessins et les bruitages de ce dépôt ont été créés pour le projet. Les sons des lettres sont enregistrés par chaque famille et ne quittent pas l'appareil. La police Andika (écran « mot ») est © SIL International, sous licence SIL Open Font License 1.1. Le détail est dans `ASSETS.md`.

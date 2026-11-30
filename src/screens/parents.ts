@@ -4,6 +4,8 @@ import { implementedThemes } from '../themes';
 import { glyphIcon } from './home';
 import { go } from '../router';
 import { say, voiceInfo } from '../speech';
+import { MODES, MODE_ORDER, getMode, setMode } from '../modes';
+import { clipKey, listKeys } from '../recording/store';
 
 /** Grown-ups' area: reward demo, tracing tolerance, progress reset, credits. */
 export function parentsScreen(root: HTMLElement) {
@@ -31,14 +33,24 @@ export function parentsScreen(root: HTMLElement) {
         <p class="hint tol-value"></p>
       </section>
       <section>
-        <h2>Voix</h2>
-        <p class="hint voice-info"></p>
-        <button class="close voice-test" style="margin-top:4px">Tester la voix</button>
+        <h2>Écran entre les lettres</h2>
+        <p class="hint">Ce qui est montré et dit après chaque lettre, selon l’âge.</p>
+        <div class="modes">${MODE_ORDER.map((id) => {
+          const m = MODES[id];
+          return `<button class="mode${getMode().id === id ? ' on' : ''}" data-mode="${id}"><b>${m.label}</b> <span>${m.age}</span><small>${m.description}</small></button>`;
+        }).join('')}</div>
       </section>
       <section>
         <h2>Sons des lettres</h2>
-        <p class="hint">Écouter et contrôler les sons générés pour chaque lettre.</p>
-        <a class="close" href="sons-preview.html" style="display:block;text-align:center;text-decoration:none;margin-top:4px">Écouter les sons</a>
+        <p class="hint">Les sons des lettres (« mmm », « sss »…) sont enregistrés avec votre voix, lettre par lettre. Une lettre sans enregistrement reste silencieuse, et le mot est dit par la voix de l’appareil.</p>
+        <p class="hint rec-summary"></p>
+        <button class="close rec-open" style="margin-top:4px">Enregistrer les sons</button>
+      </section>
+      <section>
+        <h2>Voix de l’appareil</h2>
+        <p class="hint">Utilisée pour les mots qui ne sont pas enregistrés.</p>
+        <p class="hint voice-info"></p>
+        <button class="close voice-test" style="margin-top:4px">Tester la voix</button>
       </section>
       <section>
         <h2>Progression</h2>
@@ -46,10 +58,10 @@ export function parentsScreen(root: HTMLElement) {
       </section>
       <section>
         <h2>Crédits</h2>
-        <p class="hint">Illustrations, animations et sons créés pour cette application (SVG et Web Audio). Police Andika © SIL International, licence SIL Open Font License 1.1. Sons des lettres et des mots : synthèse vocale Piper, voix « fr_FR-siwis-medium » entraînée sur le corpus SIWIS (Université d’Édimbourg), licence CC BY 4.0. Détails dans ASSETS.md du dépôt.</p>
+        <p class="hint">Illustrations, animations et sons créés pour cette application (SVG et Web Audio). Police Andika © SIL International, licence SIL Open Font License 1.1. Détails dans ASSETS.md du dépôt.</p>
       </section>
       <p class="hint" style="margin-top:18px">Version : ${__APP_VERSION__}</p>
-      <button class="close">Fermer</button>
+      <button class="close parents-close">Fermer</button>
     </div>`;
 
   const range = screen.querySelector<HTMLInputElement>('input[type=range]')!;
@@ -70,8 +82,20 @@ export function parentsScreen(root: HTMLElement) {
     say('un avion, une grenouille');
     vi.textContent = voiceInfo();
   };
-  screen.querySelector<HTMLButtonElement>('.close:not(.voice-test)')!.onclick = () => go({ name: 'home' });
+  screen.querySelector<HTMLButtonElement>('.parents-close')!.onclick = () => go({ name: 'home' });
   screen.querySelectorAll<HTMLButtonElement>('.demo-letter').forEach((b) => (b.onclick = () => go({ name: 'trace', id: b.dataset.id!, demo: true }, { transition: true })));
+  screen.querySelectorAll<HTMLButtonElement>('.mode').forEach(
+    (b) =>
+      (b.onclick = () => {
+        setMode(b.dataset.mode as keyof typeof MODES);
+        screen.querySelectorAll('.mode').forEach((x) => x.classList.toggle('on', x === b));
+      }),
+  );
+  screen.querySelector<HTMLButtonElement>('.rec-open')!.onclick = () => go({ name: 'record' });
+  void listKeys().then((keys) => {
+    const n = GLYPHS.filter((g) => keys.has(clipKey(g.id, 'son'))).length;
+    screen.querySelector<HTMLElement>('.rec-summary')!.textContent = `${n} son${n > 1 ? 's' : ''} enregistré${n > 1 ? 's' : ''} sur ${GLYPHS.length}.`;
+  });
   root.appendChild(screen);
   return () => screen.remove();
 }

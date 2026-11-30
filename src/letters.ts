@@ -23,20 +23,19 @@ export interface RewardWord {
   word: string;
   /** Illustration key (SVG drawing / Lottie file name). */
   picture: string;
-  /** optional pronunciation for the generated audio, as IPA in [[ ]] (when the default one is off) */
+  /** optional pronunciation hint, as IPA in [[ ]] (when the spelling is misleading) */
   sayAs?: string;
 }
 
 /**
  * The SOUND of a letter (phonics, Montessori style), not its name.
- * Audio files are generated once (scripts/generate-sounds) from the IPA below and shipped in
- * public/assets/audio/sons/: `<id>-son.mp3` (the sound), `<id>-mot.mp3` ("mmm… moto"),
- * `<id>-phrase.mp3` (big kids: "La lettre M fait mmm, comme dans moto").
+ * The sounds are recorded by a parent in the app (src/screens/record.ts): the label and the kind
+ * below drive what they are asked to say. Speech synthesis is never used for an isolated sound.
  */
 export interface LetterSound {
   /** readable transcription for parents: "mmm", "gue", "a" */
   label: string;
-  /** IPA phonemes given to the speech engine (never the letter itself, which would be read "èm") */
+  /** the sound in IPA (reference) */
   ipa: string;
   /**
    * hold   : continuous consonant, held ~0.9 s with no vowel ("mmm", "sss")

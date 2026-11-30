@@ -145,6 +145,60 @@ export function setMuted(m: boolean) {
   if (master && ctx) master.gain.setTargetAtTime(m ? 0 : 0.7, ctx.currentTime, 0.05);
 }
 
+/** After the microphone was used: iOS may have moved the output, rebuild on the next tap. */
+export function micReleased() {
+  needsRebuild = true;
+}
+
+export interface Playing {
+  duration: number;
+  done: Promise<void>;
+  stop(): void;
+}
+
+/**
+ * Play a recorded clip through the same engine as the sound effects (one audio output, no
+ * fight with an <audio> element on iOS). `force` plays even when the app is muted: used in the
+ * parents' recording screen, where hearing the take matters.
+ */
+export function playPcm(pcm: Float32Array, sampleRate: number, opts: { force?: boolean } = {}): Playing | null {
+  const c = ctx;
+  if (!c || !master || speaking || (muted && !opts.force) || pcm.length === 0) return null;
+  try {
+    if (c.state !== 'running') void c.resume().catch(() => {});
+    const buf = c.createBuffer(1, pcm.length, sampleRate);
+    buf.getChannelData(0).set(pcm);
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const g = c.createGain();
+    g.gain.value = 1.1;
+    if (muted) src.connect(g).connect(c.destination);
+    else src.connect(g).connect(master);
+    const duration = buf.duration;
+    let finish = () => {};
+    const done = new Promise<void>((r) => (finish = r));
+    src.onended = () => finish();
+    // safety net: onended is sometimes never fired when iOS takes the output away
+    const t = window.setTimeout(() => finish(), (duration + 0.4) * 1000);
+    void done.then(() => clearTimeout(t));
+    src.start();
+    return {
+      duration,
+      done,
+      stop() {
+        try {
+          src.stop();
+        } catch {
+          /* already stopped */
+        }
+        finish();
+      },
+    };
+  } catch {
+    return null;
+  }
+}
+
 function ready() {
   // no sound effects while the voice speaks: they would cut each other on iOS
   return ctx && master && !muted && !speaking && ctx.state === 'running' ? ctx : null;
