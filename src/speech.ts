@@ -3,7 +3,7 @@
  * the sound is muted. iOS only allows speech that starts inside a user gesture, so `primeSpeech()`
  * is called synchronously from the tap that opens the word screen.
  */
-import { isMuted, audioSuspect, pauseForSpeech } from './audio';
+import { isMuted, audioSuspect, pauseForSpeech, speechStarted } from './audio';
 
 let voice: SpeechSynthesisVoice | null = null;
 
@@ -33,6 +33,8 @@ export function primeSpeech() {
   }
 }
 
+let pendingTimer = 0;
+
 export function say(text: string) {
   try {
     if (typeof speechSynthesis === 'undefined' || isMuted()) return;
@@ -43,22 +45,46 @@ export function say(text: string) {
     } catch {
       /* ignore */
     }
-    // Installed iOS web apps often return an empty voice list: speak anyway in French and let the
-    // system pick its French voice. Stay silent only if voices are listed and none is French.
+    // Installed iOS web apps sometimes return an empty voice list: speak anyway in French and let
+    // the system pick its French voice. Stay silent only if voices are listed and none is French.
     if (!voice && list.length > 0) return;
-    // cancel only if something is queued: an unconditional cancel can stall iOS Safari
-    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    if (voice) u.voice = voice;
-    u.lang = voice?.lang ?? 'fr-FR';
-    u.rate = 0.85;
-    u.pitch = 1.1;
-    // the voice and the sound effects take turns (they cut each other on iOS)
-    pauseForSpeech(0.5 + text.length * 0.09);
-    u.onend = u.onerror = audioSuspect;
-    speechSynthesis.speak(u);
+    clearTimeout(pendingTimer);
+    const expected = 0.5 + text.length * 0.09;
+    pauseForSpeech(expected);
+    if (speechSynthesis.speaking || speechSynthesis.pending) {
+      // iOS: cancel() immediately followed by speak() causes long silences and cut-off words,
+      // so leave it a moment between the two
+      speechSynthesis.cancel();
+      pendingTimer = window.setTimeout(() => speakNow(text, expected), 350);
+    } else speakNow(text, expected);
   } catch {
     /* ignore */
+  }
+}
+
+function utter(text: string) {
+  const u = new SpeechSynthesisUtterance(text);
+  if (voice) u.voice = voice;
+  u.lang = voice?.lang ?? 'fr-FR';
+  u.rate = 0.85;
+  u.pitch = 1.1;
+  return u;
+}
+
+function speakNow(text: string, expected: number) {
+  try {
+    // iOS swallows the first syllable while the audio output wakes up ("Navion"): a short, almost
+    // silent warm-up utterance goes first, then a comma gives a tiny pause before the word.
+    const warm = utter(' ');
+    warm.volume = 0.01;
+    warm.rate = 2;
+    const u = utter(`, ${text}`);
+    u.onstart = () => speechStarted(expected);
+    u.onend = u.onerror = audioSuspect;
+    speechSynthesis.speak(warm);
+    speechSynthesis.speak(u);
+  } catch {
+    audioSuspect();
   }
 }
 

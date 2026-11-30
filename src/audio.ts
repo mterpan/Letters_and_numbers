@@ -85,9 +85,15 @@ export function unlock() {
 export function pauseForSpeech(expectedSeconds: number) {
   speaking = true;
   clearTimeout(speakingTimer);
-  // safety net: iOS sometimes never fires the end event
-  speakingTimer = window.setTimeout(audioSuspect, (expectedSeconds + 2) * 1000);
-  // note: the audio context is NOT suspended here — on iOS that blocks the voice and the display
+  // generous safety net (iOS sometimes never fires the end event, or starts speaking late):
+  // releasing too early would let the sound effects cut the voice mid-word
+  speakingTimer = window.setTimeout(audioSuspect, (expectedSeconds + 12) * 1000);
+}
+
+/** The voice really started: restart the safety net from now. */
+export function speechStarted(expectedSeconds: number) {
+  clearTimeout(speakingTimer);
+  speakingTimer = window.setTimeout(audioSuspect, (expectedSeconds + 3) * 1000);
 }
 
 /** …and come back when it is done (the next tap rebuilds the engine if iOS took the output away). */

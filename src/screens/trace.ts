@@ -13,7 +13,6 @@ import { markDone, getSettings } from '../storage';
 import { iconButton, ICONS } from '../ui/icons';
 import { P, FESTIVE, UI } from '../theme';
 import { go } from '../router';
-import { primeSpeech } from '../speech';
 
 const INK_W = 10.5;
 
@@ -52,7 +51,6 @@ export function traceScreen(root: HTMLElement, glyphId: string, opts: { demo?: b
   bNext.onclick = () => go({ name: 'trace', id: neighbour(1) }, { transition: true });
   // after the reward: the word screen (speech must start inside this tap on iOS)
   nextBtn.onclick = () => {
-    primeSpeech();
     if (opts.demo) go({ name: 'trace', id: neighbour(1), demo: true }, { transition: true });
     else go({ name: 'word', id: glyph.id });
   };
